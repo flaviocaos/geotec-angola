@@ -12,6 +12,9 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chartjs/chart.umd.js"></script>
 <script src="vendor/jspdf/jspdf.umd.min.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/i18n-app.js"></script>
+<link rel="stylesheet" href="../assets/idiomas.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -210,7 +213,7 @@
       </div>
     </div>
     <div class="topbar-meta">
-      <a href="../projetos.html" class="ghost-btn" style="text-decoration:none;display:inline-flex;align-items:center;" title="Voltar à lista de projetos">← Projetos</a>
+      <div id="idiomas" translate="no"></div><a href="../projetos.html" class="ghost-btn" style="text-decoration:none;display:inline-flex;align-items:center;" title="Voltar à lista de projetos">← Projetos</a>
       <div id="topbar-summary"><b id="tb-total">…</b> registros geotécnicos · <b id="tb-provincias">21</b> províncias · <span id="data-status" class="mono">conectando…</span></div>
       <input type="text" id="api-url-input" class="mono" placeholder="http://localhost:8000" style="width:190px;">
       <button id="api-connect-btn" class="ghost-btn">Conectar API</button>
@@ -2530,5 +2533,6 @@ bootstrap().catch(e => {
   renderAll();
 });
 </script>
+<script>GeoTecIdioma.seletor(document.getElementById('idiomas'),true,function(){location.reload();});</script>
 </body>
 </html>

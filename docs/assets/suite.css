@@ -39,3 +39,6 @@ button,input{font:inherit}
 .btn.ghost:hover{color:var(--ink);border-color:var(--petrol)}
 :focus-visible{outline:2px solid var(--petrol);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:lang(zh) body,:lang(zh) input,:lang(zh) button{font-family:'IBM Plex Sans','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif}
+:lang(zh) h1,:lang(zh) h2,:lang(zh) h3,:lang(zh) .sub{font-family:'Space Grotesk','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;letter-spacing:0}
+@media (max-width:560px){#quem{display:none}.top{gap:10px}}

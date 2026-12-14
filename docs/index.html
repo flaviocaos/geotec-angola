@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-AO">
+<html lang="pt-AO" data-i18n-title="titulo">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/suite.css">
+<link rel="stylesheet" href="assets/idiomas.css">
 <style>
 main{min-height:100vh;display:grid;place-items:center;padding:40px 16px}
 .hero{width:min(560px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px}
@@ -24,6 +25,7 @@ input:focus{border-color:var(--petrol);outline:none;box-shadow:0 0 0 3px rgba(62
 form .btn{width:100%;margin-top:4px;font-size:15px}
 #erro{color:#F08A70;font-size:14px;min-height:1.2em;margin:0}
 .foot{color:var(--dim);font-size:13px}
+.lang-row{margin:-4px 0 -6px}
 </style>
 </head>
 <body>
@@ -32,31 +34,36 @@ form .btn{width:100%;margin-top:4px;font-size:15px}
   <div class="hero">
     <div class="mark"></div>
     <h1>GeoTec Angola</h1>
-    <div class="sub">PLATAFORMA DE INTELIGÊNCIA GEOTÉCNICA</div>
-    <p class="sum">Uma suíte de projetos e aplicações de mapas que reúne, num só lugar, os dados geotécnicos de Angola: ensaios, solos, geologia e relatórios técnicos. Entre com a sua conta e abra o projeto que lhe interessa.</p>
+    <div class="sub" data-i18n="sub">PLATAFORMA DE INTELIGÊNCIA GEOTÉCNICA</div>
+    <p class="sum" data-i18n="resumo">Uma suíte de projetos e aplicações de mapas que reúne, num só lugar, os dados geotécnicos de Angola: ensaios, solos, geologia e relatórios técnicos. Entre com a sua conta e abra o projeto que lhe interessa.</p>
+    <div id="idiomas" class="lang-row"></div>
     <form id="login" autocomplete="on" novalidate>
-      <label>Utilizador
+      <label><span data-i18n="utilizador">Utilizador</span>
         <input id="u" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
       </label>
-      <label>Senha
+      <label><span data-i18n="senha">Senha</span>
         <input id="p" name="password" type="password" autocomplete="current-password" required>
       </label>
       <p id="erro" role="alert"></p>
-      <button class="btn main" type="submit">Entrar</button>
+      <button class="btn main" type="submit" data-i18n="entrar">Entrar</button>
     </form>
     <div class="foot">FS Geotecnologias · HubGeo</div>
   </div>
 </main>
 <script src="assets/suite.js"></script>
+<script src="assets/i18n.js"></script>
 <script>
 {
   GeoTecContornos(document.getElementById('bg'));
+  GeoTecIdioma.seletor(document.getElementById('idiomas'),false);
+  GeoTecIdioma.aplicar();
+  GeoTecIdioma.aoMudar(()=>{if(e.textContent)e.textContent=GeoTecIdioma.t('erro');});
   const f=document.getElementById('login'),u=document.getElementById('u'),p=document.getElementById('p'),e=document.getElementById('erro');
   u.focus();
   f.addEventListener('submit',ev=>{
     ev.preventDefault();
     if(GeoTecSessao.entrar(u.value,p.value)){location.href='projetos.html';}
-    else{e.textContent='Utilizador ou senha incorretos.';p.value='';p.focus();}
+    else{e.textContent=GeoTecIdioma.t('erro');p.value='';p.focus();}
   });
 }
 </script>

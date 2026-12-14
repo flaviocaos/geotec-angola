@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-AO">
+<html lang="pt-AO" data-i18n-title="tituloP2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,10 +7,12 @@
 <meta name="claude:search" content="Página do projeto Mapa Geotécnico Rodoviário da plataforma GeoTec Angola, que ainda está em construção. Mostra o nome do projeto, o aviso de em construção, uma frase sobre o que ele vai fazer e um botão para voltar à lista de projetos. Tema escuro com curvas de nível ao fundo.">
 <script>if(/\/mapa-geotecnico-rodoviario$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash);</script>
 <script src="../assets/suite.js"></script>
+<script src="../assets/i18n.js"></script>
 <script>GeoTecSessao.exigir('../');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/suite.css">
+<link rel="stylesheet" href="../assets/idiomas.css">
 <style>
 main{min-height:calc(100vh - 69px);display:grid;place-items:center;padding:40px 16px}
 .box{width:min(620px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
@@ -23,18 +25,18 @@ p{color:var(--muted);margin:0;max-width:52ch}
 <body>
 <div class="contours" id="bg"></div>
 <header class="top">
-  <a class="brand" href="../projetos.html"><span class="mark sm"></span><span><b>GeoTec Angola</b><small>PLATAFORMA DE INTELIGÊNCIA GEOTÉCNICA</small></span></a>
-  <div class="who"><a class="btn ghost" href="../projetos.html">← Projetos</a></div>
+  <a class="brand" href="../projetos.html"><span class="mark sm"></span><span><b>GeoTec Angola</b><small data-i18n="sub">PLATAFORMA DE INTELIGÊNCIA GEOTÉCNICA</small></span></a>
+  <div class="who"><div id="idiomas"></div><a class="btn ghost" href="../projetos.html" data-i18n="voltarCurto">← Projetos</a></div>
 </header>
 <main>
   <div class="box">
     <svg class="cone" viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="98" width="92" height="12" rx="3" fill="#20404C"/><path d="M48 18h24l24 80H24Z" fill="#C6553A"/><path d="M42 40h36l5 16H37ZM33 70h54l5 16H28Z" fill="#E7EEF1"/></svg>
-    <span class="tag">Em construção</span>
-    <h2>Mapa Geotécnico Rodoviário</h2>
-    <p>Caracterização geotécnica ao longo da rede de estradas de Angola, para apoiar projeto, traçado e manutenção rodoviária. Este projeto ainda está em construção e ficará disponível aqui na plataforma.</p>
-    <a class="btn main" href="../projetos.html">Voltar aos projetos</a>
+    <span class="tag" data-i18n="construcao">Em construção</span>
+    <h2 data-i18n="p2">Mapa Geotécnico Rodoviário</h2>
+    <p data-i18n="p2l">Caracterização geotécnica ao longo da rede de estradas de Angola, para apoiar projeto, traçado e manutenção rodoviária. Este projeto ainda está em construção e ficará disponível aqui na plataforma.</p>
+    <a class="btn main" href="../projetos.html" data-i18n="voltar">Voltar aos projetos</a>
   </div>
 </main>
-<script>{GeoTecContornos(document.getElementById('bg'));}</script>
+<script>{GeoTecContornos(document.getElementById('bg'));GeoTecIdioma.seletor(document.getElementById('idiomas'),true);GeoTecIdioma.aplicar();}</script>
 </body>
 </html>

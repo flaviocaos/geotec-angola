@@ -1,0 +1,12 @@
+/* seletor de idioma */
+.geotec-idiomas{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.geotec-idiomas button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;border-radius:8px;
+  border:1px solid #20404C;background:rgba(16,32,40,.85);color:#93AAB3;font:600 13px 'Space Grotesk',sans-serif;cursor:pointer;
+  transition:border-color .15s,color .15s,background .15s}
+.geotec-idiomas button:hover{border-color:#3E93A3;color:#E7EEF1}
+.geotec-idiomas button[aria-pressed="true"]{border-color:#3E93A3;color:#E7EEF1;background:rgba(62,147,163,.18);box-shadow:0 0 0 2px rgba(62,147,163,.25)}
+.geotec-idiomas .flag{display:block;width:24px;height:16px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.geotec-idiomas .flag svg{width:100%;height:100%;display:block}
+.geotec-idiomas.compacto{gap:4px;flex-wrap:nowrap}
+.geotec-idiomas.compacto button{min-height:30px;padding:0 6px}
+.geotec-idiomas.compacto .flag{width:21px;height:14px}
