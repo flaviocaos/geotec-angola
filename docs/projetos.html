@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projetos — GeoTec Angola</title>
+<meta name="claude:search" content="Lista de projetos da plataforma GeoTec Angola, mostrada depois da entrada. Cada cartão abre uma aplicação de mapas: solos vermelhos, mapa geotécnico rodoviário e mapa de erodibilidade, com indicação de disponível ou em construção. Tema escuro, estilo painel de uma suíte de aplicações SIG.">
+<script src="assets/suite.js"></script>
+<script>GeoTecSessao.exigir('');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/suite.css">
+<style>
+main{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(16px,4vw,32px) 56px}
+.head h2{font-size:clamp(32px,5vw,46px);line-height:1.05}
+.head p{color:var(--muted);margin:12px 0 0;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;margin-top:34px}
+.card{display:flex;flex-direction:column;text-align:left;cursor:pointer;color:var(--ink);text-decoration:none;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  transition:border-color .15s,transform .15s,box-shadow .15s}
+.card:hover{border-color:var(--petrol);transform:translateY(-2px);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.art{height:170px;display:block;background:var(--panel-alt)}
+.art svg{width:100%;height:100%;display:block}
+.body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.num{font-family:'Space Grotesk',sans-serif;color:var(--dim);font-size:14px}
+.tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.tag.ok{background:rgba(95,169,140,.16);color:var(--ok)}
+.tag.wip{background:rgba(210,162,76,.16);color:var(--warn)}
+.card h3{font-size:22px;line-height:1.15}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.go{margin-top:auto;padding-top:8px;font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--petrol)}
+.card.wip .go{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="contours" id="bg"></div>
+<header class="top">
+  <a class="brand" href="projetos.html"><span class="mark sm"></span><span><b>GeoTec Angola</b><small>PLATAFORMA DE INTELIGÊNCIA GEOTÉCNICA</small></span></a>
+  <div class="who"><span id="quem">flavio.silva</span><button class="btn ghost" id="sair" type="button">Sair</button></div>
+</header>
+<main>
+  <div class="head">
+    <h2>Os seus projetos</h2>
+    <p>Escolha um projeto para abrir a aplicação. Cada projeto funciona dentro da plataforma e usa a mesma base geotécnica de Angola.</p>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+{
+  const PROJ=[
+    {n:'01',href:'solos-vermelhos/index.html',titulo:'Solos Vermelhos',ok:true,
+     txt:'Mancha de solos vermelhos e de areia vermelha de Angola, com os 9.553 pontos de ensaio, a geologia, as camadas do relatório e a nota técnica.',
+     art:'<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><rect width="400" height="170" fill="#152C36"/><path d="M40 120C60 60 130 40 190 58s110 10 150 46-20 60-90 58-120 10-160-6S30 150 40 120Z" fill="#C6553A" opacity=".75"/><path d="M120 110c20-30 70-40 110-26s60 30 30 46-70 14-100 8-58-4-40-28Z" fill="#BE9464" opacity=".85"/><g fill="#E7EEF1">'+Array.from({length:26},(_,i)=>'<circle cx="'+(30+((i*67)%340))+'" cy="'+(28+((i*41)%120))+'" r="2.4" opacity=".8"/>').join('')+'</g></svg>'},
+    {n:'02',href:'mapa-geotecnico-rodoviario/index.html',titulo:'Mapa Geotécnico Rodoviário',ok:false,
+     txt:'Caracterização geotécnica ao longo da rede de estradas, para apoiar projeto, traçado e manutenção rodoviária.',
+     art:'<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><rect width="400" height="170" fill="#152C36"/><path d="M-10 150C80 130 110 60 190 70s130 70 220-30" fill="none" stroke="#0A1720" stroke-width="22"/><path d="M-10 150C80 130 110 60 190 70s130 70 220-30" fill="none" stroke="#BE9464" stroke-width="3" stroke-dasharray="12 10"/><g fill="#3E93A3"><circle cx="80" cy="128" r="6"/><circle cx="190" cy="70" r="6"/><circle cx="300" cy="96" r="6"/></g></svg>'},
+    {n:'03',href:'mapa-erodibilidade/index.html',titulo:'Mapa de Erodibilidade',ok:false,
+     txt:'Suscetibilidade dos solos à erosão, para identificar áreas críticas e priorizar medidas de proteção e drenagem.',
+     art:'<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><rect width="400" height="170" fill="#152C36"/><path d="M0 60h400v110H0Z" fill="#8C3D29" opacity=".55"/><path d="M200 60l-14 30 10 18-18 30 8 32h28l8-30-14-26 12-24-8-30Z" fill="#0A1720"/><path d="M120 60l-8 20 10 14-6 20h14l4-18-8-16 6-20ZM290 60l-6 16 8 12-4 16h12l2-14-6-14 4-16Z" fill="#0A1720" opacity=".8"/><path d="M0 60C80 50 160 66 240 56s120 8 160 0" fill="none" stroke="#5FA98C" stroke-width="5"/></svg>'}
+  ];
+  document.getElementById('grid').innerHTML=PROJ.map(p=>
+    '<a class="card'+(p.ok?'':' wip')+'" href="'+p.href+'">'+
+      '<span class="art">'+p.art+'</span>'+
+      '<span class="body"><span class="row"><span class="num">Projeto '+p.n+'</span>'+
+      '<span class="tag '+(p.ok?'ok':'wip')+'">'+(p.ok?'Disponível':'Em construção')+'</span></span>'+
+      '<h3>'+p.titulo+'</h3><p>'+p.txt+'</p>'+
+      '<span class="go">'+(p.ok?'Abrir projeto →':'Ver estado →')+'</span></span></a>').join('');
+  GeoTecContornos(document.getElementById('bg'));
+  const s=GeoTecSessao.atual(); if(s&&s.login) document.getElementById('quem').textContent=s.login;
+  document.getElementById('sair').addEventListener('click',()=>{GeoTecSessao.sair();location.href='index.html';});
+}
+</script>
+</body>
+</html>

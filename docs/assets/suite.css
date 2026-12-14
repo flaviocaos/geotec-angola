@@ -1,0 +1,41 @@
+:root{
+  --bg:#0A1720;--panel:#102028;--panel-alt:#152C36;--raised:#1B3A46;
+  --line:#20404C;--line-soft:#1A323C;
+  --petrol:#3E93A3;--earth:#BE9464;--red:#C6553A;--red-hi:#D8664A;
+  --ink:#E7EEF1;--muted:#93AAB3;--dim:#5E7982;--ok:#5FA98C;--warn:#D2A24C;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;margin:0;font-weight:600;letter-spacing:.2px}
+a{color:var(--petrol)}
+button,input{font:inherit}
+.mark{width:56px;height:56px;border-radius:12px;flex:none;
+  background:conic-gradient(from 220deg,var(--petrol),var(--earth) 40%,var(--red) 75%,var(--petrol));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.mark.sm{width:34px;height:34px;border-radius:7px}
+/* fundo com curvas de nível */
+.contours{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(60% 50% at 50% 42%,rgba(62,147,163,.16),transparent 70%),
+   radial-gradient(40% 35% at 78% 80%,rgba(198,85,58,.14),transparent 70%),
+   var(--bg)}
+.contours svg{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+/* topo das páginas internas */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:12px clamp(16px,4vw,32px);border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg,#0D1F28,#0A1720)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.brand b{display:block;font-family:'Space Grotesk',sans-serif;font-size:16px}
+.brand small{display:block;font-size:11px;color:var(--dim);letter-spacing:.5px}
+.who{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;
+  border-radius:8px;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;
+  text-decoration:none;transition:background .15s}
+.btn.main{background:var(--red);color:#fff;box-shadow:0 2px 14px rgba(198,85,58,.35)}
+.btn.main:hover{background:var(--red-hi)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--petrol)}
+:focus-visible{outline:2px solid var(--petrol);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
