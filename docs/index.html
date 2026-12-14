@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GeoTec Angola — Plataforma de Inteligência Geotécnica</title>
+<meta name="claude:search" content="Painel interativo de inteligência geotécnica de Angola com mapa de pontos de ensaio, mancha de solos vermelhos e areia vermelha. Permite investigar um local no mapa, filtrar pontos, ver a classificação por cor, textura, formação geológica e critério da norma técnica, e ler a nota técnica do relatório cartográfico. Tema escuro, estilo de painel de dados geoespaciais.">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chartjs/chart.umd.js"></script>
@@ -88,6 +89,27 @@
   .kpi-card.accent-red .val{color:var(--red);}
   .kpi-card.accent-ok .val{color:var(--ok);}
   .kpi-card.accent-warn .val{color:var(--warn);}
+  .tbl-scroll{overflow-x:auto;max-height:520px;overflow-y:auto;}
+  .tbl-scroll table{min-width:100%;}
+  .tbl-rel{border-collapse:collapse;width:100%;font-size:12px;}
+  .tbl-rel th,.tbl-rel td{padding:5px 8px;border-bottom:1px solid var(--border-soft);text-align:right;white-space:nowrap;}
+  .tbl-rel th:first-child,.tbl-rel td:first-child{text-align:left;white-space:normal;min-width:180px;}
+  .tbl-rel th{position:sticky;top:0;background:var(--bg-panel);color:var(--text-muted);font-weight:600;}
+  .tbl-rel tr.tot td{font-weight:700;border-top:2px solid var(--border-soft);}
+  .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+  .gal-item{background:var(--bg-panel);border:1px solid var(--border-soft);border-radius:10px;overflow:hidden;cursor:zoom-in;}
+  .gal-item img{width:100%;height:190px;object-fit:contain;background:#fff;display:block;}
+  .gal-item .cap{padding:9px 12px;font-size:12.5px;color:var(--text);}
+  .gal-item .cap small{display:block;color:var(--text-dim);font-size:11px;margin-top:3px;}
+  #lightbox{position:fixed;inset:0;background:rgba(5,12,16,.92);display:none;z-index:9999;flex-direction:column;}
+  #lightbox.open{display:flex;}
+  #lightbox .lb-bar{display:flex;align-items:center;gap:12px;padding:10px 16px;color:#fff;font-size:13px;}
+  #lightbox .lb-bar span{flex:1;}
+  #lightbox .lb-img{flex:1;overflow:auto;text-align:center;}
+  #lightbox img{max-width:100%;background:#fff;}
+  #lightbox img.zoom{max-width:none;}
+  .rel-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10.5px;color:var(--text-muted);margin:4px 0 2px;}
+  .rel-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px;}
 
   .panel{background:var(--bg-panel);border:1px solid var(--border-soft);border-radius:10px;padding:16px 18px;margin-bottom:16px;}
   .panel h3{font-size:14px;margin-bottom:4px;}
@@ -148,6 +170,17 @@
   .compare-bar .bar.a{background:var(--petrol);}
   .compare-bar .bar.b{background:var(--earth);}
   .compare-bar .lbl{font-size:11px;color:var(--text-muted);text-align:center;}
+  .hbar{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 92px;gap:10px;align-items:center;margin:6px 0;font-size:12px;color:var(--text-muted);}
+  .hbar .track{background:var(--bg-raised);border-radius:4px;height:14px;overflow:hidden;}
+  .hbar .fill{height:100%;border-radius:4px;}
+  .hbar .num{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);text-align:right;}
+  .report-tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(190,148,100,.15);color:var(--earth);margin-left:6px;}
+  .note-text p{font-size:13px;line-height:1.6;color:var(--text-muted);margin:0 0 10px;}
+  .note-text h4{font-size:13px;color:var(--text);margin:16px 0 6px;}
+  .note-text ul,.note-text ol{margin:0 0 10px 18px;padding:0;font-size:13px;line-height:1.6;color:var(--text-muted);}
+  .three-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
+  .legend-list{font-size:11.5px;color:var(--text-muted);line-height:1.8;margin-top:6px;}
+  .num-cell{font-family:'IBM Plex Mono',monospace;text-align:right;white-space:nowrap;}
 
 @media print {
   body *{visibility:hidden;}
@@ -170,7 +203,7 @@
       <div class="brand-mark"></div>
       <div class="brand-text">
         <h1>GeoTec Angola</h1>
-        <span>PLATAFORMA DE INTELIGÊNCIA GEOTÉCNICA</span>
+        <span>PLATAFORMA DE INTELIGÊNCIA GEOTÉCNICA · RELATÓRIO DE AREIA VERMELHA 11/12/2026</span>
       </div>
     </div>
     <div class="topbar-meta">
@@ -187,7 +220,12 @@
     <div class="nav-item" data-view="mapa"><span class="nav-dot"></span>Mapa &amp; investigação</div>
     <div class="nav-item" data-view="pontos"><span class="nav-dot"></span>Pontos e amostras</div>
     <div class="nav-item" data-view="mancha"><span class="nav-dot"></span>Solos vermelhos</div>
+    <div class="nav-item" data-view="areia"><span class="nav-dot"></span>Areia vermelha</div>
     <div class="nav-item" data-view="simulador"><span class="nav-dot"></span>Simulador de cenários</div>
+    <div class="nav-section-label">RELATÓRIO</div>
+    <div class="nav-item" data-view="nota"><span class="nav-dot"></span>Nota técnica</div>
+    <div class="nav-item" data-view="dados"><span class="nav-dot"></span>Dados do relatório</div>
+    <div class="nav-item" data-view="mapas"><span class="nav-dot"></span>Mapas do relatório</div>
     <div class="nav-section-label">GOVERNANÇA</div>
     <div class="nav-item" data-view="qualidade"><span class="nav-dot"></span>Qualidade dos dados</div>
   </div>
@@ -240,6 +278,36 @@
               <span style="flex:1;">Mancha de solos vermelhos</span>
               <input type="color" class="legend-color" data-layer-color="manchaAtual" value="#C6553A" title="Cor da camada">
             </div>
+            <div class="foot-note" style="margin:2px 0 0;">Polígono de referência (886.514 km²). A mancha vigente da Fase 2 está na camada abaixo.</div>
+          </div>
+          <div class="layer-group">
+            <h4>CAMADAS DO RELATÓRIO (DEZ/2026)</h4>
+            <div class="layer-row"><input type="checkbox" data-rel="fase2"><span style="flex:1;">Mancha de solos vermelhos, Fase 2 (83)</span><span class="mono rel-st" data-rel-st="fase2" style="font-size:10px;color:var(--text-dim);"></span></div>
+            <div class="layer-row"><input type="checkbox" data-rel="vazios"><span style="flex:1;">Vazios internos da mancha (57)</span><span class="mono rel-st" data-rel-st="vazios" style="font-size:10px;color:var(--text-dim);"></span></div>
+            <div class="layer-row"><input type="checkbox" data-rel="acrescimos"><span style="flex:1;">Áreas acrescentadas por pontos (73)</span><span class="mono rel-st" data-rel-st="acrescimos" style="font-size:10px;color:var(--text-dim);"></span></div>
+            <div class="layer-row"><input type="checkbox" data-rel="areiaCor"><span style="flex:1;">Areia vermelha por cor (28)</span><span class="mono rel-st" data-rel-st="areiaCor" style="font-size:10px;color:var(--text-dim);"></span></div>
+            <div class="layer-row"><input type="checkbox" data-rel="areiaNorma"><span style="flex:1;">Areia vermelha pela norma (9)</span><span class="mono rel-st" data-rel-st="areiaNorma" style="font-size:10px;color:var(--text-dim);"></span></div>
+            <div class="layer-row"><input type="checkbox" data-rel="areiaForm"><span style="flex:1;">Areia vermelha por formação geológica (13)</span><span class="mono rel-st" data-rel-st="areiaForm" style="font-size:10px;color:var(--text-dim);"></span></div>
+            <div class="layer-row"><input type="checkbox" data-rel="solosForm"><span style="flex:1;">Solos vermelhos por formação geológica (13)</span><span class="mono rel-st" data-rel-st="solosForm" style="font-size:10px;color:var(--text-dim);"></span></div>
+            <div class="layer-row"><input type="checkbox" data-rel="wosis"><span style="flex:1;">Perfis WoSIS de solo vermelho (99)</span><span class="mono rel-st" data-rel-st="wosis" style="font-size:10px;color:var(--text-dim);"></span></div>
+            <div class="layer-row"><input type="checkbox" data-rel="pontos9553"><span style="flex:1;">Base de 9.553 pontos</span><span class="mono rel-st" data-rel-st="pontos9553" style="font-size:10px;color:var(--text-dim);"></span></div>
+            <select id="p9553-modo" style="width:100%;margin-top:4px;">
+              <option value="col">9.553 pontos: colapsibilidade (P1, P2, P3)</option>
+              <option value="norma">9.553 pontos: cumpre a norma (cor e 15% a 50% de finos)</option>
+              <option value="cor">9.553 pontos: cor registada</option>
+              <option value="orig">9.553 pontos: origem (existente ou campo)</option>
+            </select>
+            <div id="p9553-leg" class="rel-leg"></div>
+            <div class="foot-note" style="margin:2px 0 0;">Camadas tiradas dos KML e planilhas do relatório 04026C01-MDJ-ET-CAR-01. Clique num polígono ou ponto para ver os dados.</div>
+          </div>
+          <div class="layer-group">
+            <h4>COLORIR PONTOS POR</h4>
+            <select id="ponto-modo-select" style="width:100%;">
+              <option value="cor">Cor do solo (dado original)</option>
+              <option value="areiaCor">Areia vermelha por cor e textura</option>
+              <option value="norma">Critério da norma técnica (indicativo)</option>
+            </select>
+            <div id="ponto-modo-legenda" class="legend-list"></div>
           </div>
           <div class="layer-group">
             <h4>GEOLOGIA E PEDOLOGIA</h4>
@@ -252,6 +320,11 @@
               <input type="checkbox" id="chk-pedologia">
               <span style="flex:1;">Unidades pedológicas (solos)</span>
               <span id="pedologia-status" class="mono" style="font-size:10px;color:var(--text-dim);"></span>
+            </div>
+            <div class="layer-row">
+              <input type="checkbox" id="chk-geoclasse">
+              <span style="flex:1;">Classes geológicas do relatório (13)</span>
+              <span id="geoclasse-status" class="mono" style="font-size:10px;color:var(--text-dim);"></span>
             </div>
           </div>
           <div class="layer-group">
@@ -304,6 +377,7 @@
           <select id="f-provincia"><option value="">Todas as províncias</option></select>
           <select id="f-cor"><option value="">Todas as cores</option></select>
           <select id="f-aashto"><option value="">Todo AASHTO</option></select>
+          <select id="f-areia"><option value="">Toda classificação de areia vermelha</option></select>
           <input type="text" id="f-search" placeholder="Buscar por identificação ou obra…">
           <button id="export-csv-btn" class="ghost-btn">Exportar CSV</button>
           <button id="export-geojson-btn" class="ghost-btn">Exportar GeoJSON</button>
@@ -314,7 +388,7 @@
           <table>
             <thead><tr>
               <th>Identificação</th><th>Obra</th><th>Província</th><th>Fonte</th><th>Cor</th>
-              <th>AASHTO</th><th>SUCS</th><th>Colapsividade</th>
+              <th>AASHTO</th><th>SUCS</th><th>Areia vermelha</th><th>Norma (indicativo)</th><th>Colapsividade</th>
             </tr></thead>
             <tbody id="pontos-tbody"></tbody>
           </table>
@@ -327,7 +401,7 @@
       <div class="two-col">
         <div class="panel">
           <h3>Mancha de solos vermelhos <span class="source-tag">Mancha_Solos_Vermelhos___Actualizada_2026.kml</span></h3>
-          <div class="desc">Fonte única e oficial da mancha de solos vermelhos de Angola. Área calculada diretamente sobre o polígono (33 sub-áreas) via cálculo geométrico (shapely/pyproj).</div>
+          <div class="desc">Polígono de referência da mancha de solos vermelhos (antes das correções da Fase 2), que é a geometria desenhada neste painel. Área calculada diretamente sobre o polígono (33 sub-áreas) via cálculo geométrico (shapely/pyproj).</div>
           <table style="margin-top:10px;">
             <tbody>
               <tr><td>Área da mancha</td><td class="mono" id="m-atual"></td></tr>
@@ -350,9 +424,189 @@
           </table>
         </div>
       </div>
+      <div class="panel" style="border-left:3px solid var(--earth);">
+        <h3>Mancha oficial do relatório (Fase 2) <span class="report-tag">11/12/2026</span></h3>
+        <div class="desc">O relatório adota a mancha da Fase 2 como referência para todos os produtos do projeto. A geometria desenhada neste painel ainda é o polígono de referência; os números abaixo mostram a diferença.</div>
+        <div id="mancha-fases-bars"></div>
+        <div class="scroll" style="margin-top:12px;">
+          <table class="stack"><thead><tr><th>Etapa do balanço de área</th><th>Efeito</th></tr></thead><tbody id="mancha-balanco"></tbody></table>
+        </div>
+        <div class="foot-note">Províncias com maior proporção de solos vermelhos: Luanda, Lunda-Sul, Cuanza-Norte, Lunda-Norte e Uíge, todas acima de 93%. Maiores áreas absolutas: Moxico, Lunda-Norte e Lunda-Sul. A soma das províncias (887.587,3 km²) difere da área total em 9,4 km² na faixa costeira, por diferenças de linha de costa entre as bases.</div>
+      </div>
+    </div>
+
+    <!-- ================= AREIA VERMELHA ================= -->
+    <div class="view" id="view-areia">
+      <div class="panel" style="border-left:3px solid var(--earth);">
+        <h3>Areia vermelha de Angola <span class="report-tag">Relatório 04026C01-MDJ-ET-CAR-01 · 11/12/2026</span></h3>
+        <div class="desc">Areia vermelha é o solo vermelho de textura arenosa. O relatório a delimita por três caminhos complementares: por cor e textura, por formação geológica e segundo a Norma Técnica de Engenharia de Fundações em Regiões de Areia Vermelha de Angola. As áreas abaixo são as do relatório (projeção Albers, ESRI:102022).</div>
+        <div class="kpi-grid" id="areia-kpis"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <h3>Comparação das três manchas</h3>
+          <div class="desc">Área em km² e proporção do território de Angola (1.248.000 km² aprox.).</div>
+          <div id="areia-bars"></div>
+          <div class="foot-note" id="areia-comp-note"></div>
+        </div>
+        <div class="panel">
+          <h3>Cor × norma: o que cada critério inclui</h3>
+          <div class="desc">As duas manchas de areia vermelha são complementares: a de cor delimita solos vermelhos arenosos; a da norma delimita o solo especial de engenharia definido pela norma.</div>
+          <div id="areia-norma-bars"></div>
+          <div class="foot-note">A norma inclui solos amarelos com 15% a 50% de finos e exclui as areias limpas (menos de 15% de finos), que trata como solo arenoso comum.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Areia vermelha por formação geológica <span class="report-tag">Fase 2</span></h3>
+        <div class="desc">As 86 formações da Carta Geológica de Angola 1:1.000.000 agrupadas em 13 classes. 84 das 86 formações têm areia vermelha. A coluna de confirmação mostra quantos pontos vermelhos sobre a classe são arenosos (grupo S da SUCS).</div>
+        <div id="areia-geo-bars"></div>
+        <div class="scroll" style="margin-top:12px;">
+          <table class="stack"><thead><tr><th>Classe geológica</th><th>Área de areia vermelha</th><th>Pontos vermelhos arenosos</th><th>%</th></tr></thead>
+          <tbody id="areia-geo-table"></tbody></table>
+        </div>
+        <div class="foot-note">Coberturas sedimentares recentes (Grupo Kalahari, Quaternário, Neogénico-Quaternário com a Formação Quelo e Paleogénico-Neogénico costeiro) somam 64,1% da areia vermelha. O restante assenta no soco Arcaico (16,4%) e Proterozoico (8,3%) e nas sequências Cretácica, Karoo e Congo Ocidental. As áreas por classe que não aparecem na tabela não estavam disponíveis para este painel; consulte a Tabela 22 do relatório.</div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <h3>Textura dos pontos vermelhos <span class="report-tag">4.513 pontos</span></h3>
+          <div class="desc">Classificação SUCS dos pontos vermelhos da base de 9.553 pontos do relatório.</div>
+          <div id="areia-textura-bars"></div>
+        </div>
+        <div class="panel">
+          <h3>Critério da norma técnica (art. 3.0.1)</h3>
+          <table class="stack"><thead><tr><th>Requisito</th><th>Critério</th><th>Aplicação na cartografia</th></tr></thead>
+          <tbody id="areia-norma-req"></tbody></table>
+          <div class="foot-note" id="areia-norma-pontos"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <h3>Verificação independente com perfis WoSIS (ISRIC)</h3>
+          <div class="desc">Perfis de solo agrícolas, com cor derivada da classificação do solo e textura pela granulometria (menos de 50% de finos = arenoso). 185 registos vermelhos correspondem a 99 locais únicos.</div>
+          <table class="stack"><thead><tr><th>Zona</th><th>Arenosos (WoSIS)</th><th>Arenosos (base de pontos)</th></tr></thead>
+          <tbody id="areia-wosis"></tbody></table>
+          <div class="foot-note">Em 57 dos 86 locais dentro da mancha de solos vermelhos a textura do perfil coincide com a classe da mancha. Nenhuma zona tem três ou mais perfis concordantes entre si e discordantes da mancha.</div>
+        </div>
+        <div class="panel">
+          <h3>Classificação dos pontos deste painel <span class="source-tag">calculado no navegador</span></h3>
+          <div class="desc">Mesma lógica aplicada aos pontos com ensaio carregados aqui. Areia vermelha por cor: cor vermelha e SUCS do grupo S. Norma (indicativo): cor vermelha, castanho-avermelhada ou amarela e SUCS SM ou SC. Esta base não traz a percentagem que passa na peneira n.º 200, por isso o critério da norma aqui é aproximado.</div>
+          <div id="areia-app-bars"></div>
+          <div class="foot-note" id="areia-app-note"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= NOTA TÉCNICA ================= -->
+    <div class="view" id="view-nota">
+      <div class="panel" style="border-left:3px solid var(--petrol);">
+        <h3>Nota técnica: como a mancha foi feita <span class="report-tag">Relatório Técnico Cartográfico de Areia Vermelha de Angola</span></h3>
+        <div class="desc">Resumo do relatório 04026C01-MDJ-ET-CAR-01 (cliente CCEC, elaborado pela HUBGEO, 11/12/2026). Projeto: Elaboração do Mapa de Ocorrência de Solos (Areias) Vermelhos em Angola.</div>
+        <div class="kpi-grid" id="nota-kpis"></div>
+      </div>
+      <div class="two-col">
+        <div class="panel note-text">
+          <h3>Fases do trabalho</h3>
+          <h4>Fase 1: cartografia existente</h4>
+          <p>Na camada de Solos (SOTER, FAO-WRB) foram escolhidas as 224 de 349 unidades descritas como vermelhas. Elas foram divididas pelos limites das 6.235 unidades geológicas, gerando 7.661 partes que formam a mancha da Fase 1, com 891.999,0 km². A geologia também dividiu o país em zonas de alta, média e baixa probabilidade de solo vermelho, que orientaram o campo.</p>
+          <h4>Fase 2: integração dos dados</h4>
+          <p>As partes da Fase 1 foram fundidas num polígono de referência (886.514,2 km², 33 polígonos, 57 buracos internos) e corrigidas com 9.553 pontos de dados (9.448 dados existentes e 105 coletas de campo) e 94 amostras da CCEC. Mantiveram-se os limites da Fase 1 e só se fizeram correções locais onde os pontos mostram solo vermelho.</p>
+          <h4>Regras de correção (definidas com o cliente)</h4>
+          <ol id="nota-regras"></ol>
+          <h4>Pontos × mancha</h4>
+          <p>Só os pontos vermelhos fora da mancha mudaram o mapa: geraram 73 pequenas áreas, cada uma um círculo de 1,5 km em volta do ponto, num total de 1.382 km² (0,16% da mancha). 48 vêm de dados existentes vermelhos (1.223,9 km²), 24 de pontos de imagem de satélite e 5 de amostras da CCEC (53,4 km²). O resultado final é 0,12% maior que o polígono de referência.</p>
+        </div>
+        <div class="panel">
+          <h3>Validação estatística</h3>
+          <div class="desc">3.518 locais com cor conhecida (dados existentes, coletas de campo e amostras CCEC).</div>
+          <table class="stack"><thead><tr><th>Pergunta</th><th>Resultado</th></tr></thead><tbody id="nota-validacao"></tbody></table>
+          <h3 style="margin-top:16px;font-size:13px;">Teste 2: a fronteira está no lugar certo?</h3>
+          <div class="desc">A proporção de pontos vermelhos cai à medida que se afasta da mancha: mais de metade dentro, menos de 30% logo fora e nenhum ponto vermelho a mais de 10 km.</div>
+          <h3 style="margin-top:16px;font-size:13px;">Comparação com a Carta Geral dos Solos de Angola (1965)</h3>
+          <div id="nota-1965"></div>
+          <div class="foot-note">Dentro da mancha predominam os solos ferralíticos (69%); fora dela, os outros solos (72%). A carta de 1965 confirma a mancha.</div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Buracos internos da mancha (57)</h3>
+          <div class="desc">Áreas dentro do contorno que não são solo vermelho. Todas ficaram fora da mancha; as cartas distritais confirmam as origens.</div>
+          <table class="stack"><thead><tr><th>Categoria</th><th>O que é</th><th>Buracos</th><th>Área</th></tr></thead><tbody id="nota-buracos"></tbody></table>
+        </div>
+        <div class="panel">
+          <h3>Bases e sistemas de referência</h3>
+          <table class="stack"><thead><tr><th>Item</th><th>Detalhe</th></tr></thead><tbody id="nota-bases"></tbody></table>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Produtos entregues</h3>
+          <table class="stack"><thead><tr><th>Produto</th><th>Formato</th><th>Conteúdo</th></tr></thead><tbody id="nota-produtos"></tbody></table>
+        </div>
+        <div class="panel note-text">
+          <h3>Conclusões e recomendações</h3>
+          <ul id="nota-conclusoes"></ul>
+          <h4>Recomenda-se</h4>
+          <ul id="nota-recomendacoes"></ul>
+          <p class="foot-note">Escala de uso: regional. O mapa não substitui investigação geotécnica de campo; o 3.º requisito da norma (perda de capacidade de carga por imersão maior que 70 kPa) só se verifica por ensaio de carga na fase de projeto de cada obra.</p>
+        </div>
+      </div>
     </div>
 
     <!-- ================= SIMULADOR DE CENÁRIOS ================= -->
+    <!-- ================= DADOS DO RELATÓRIO ================= -->
+    <div class="view" id="view-dados">
+      <div class="panel" style="border-left:3px solid var(--earth);">
+        <h3>Base de 9.553 pontos <span class="report-tag">Relatório 04026C01-MDJ-ET-CAR-01 · 11/12/2026</span></h3>
+        <div class="desc">Base de dados usada na Fase 2, com a província atribuída pela localização de cada ponto (Lei n.º 14/24, 21 províncias). A camada "Base de 9.553 pontos" no mapa mostra cada ponto.</div>
+        <div class="kpi-grid" id="dados-kpis"></div>
+      </div>
+      <div class="panel">
+        <h3>Áreas e pontos por província</h3>
+        <div class="desc">Áreas em km² (Africa Albers Equal Area). Areia pela norma: cor vermelha, castanho-avermelhada ou amarela e 15% a 50% de finos (art. 3.0.1). A soma das províncias difere um pouco dos totais na faixa costeira, por diferença de traçado da linha de costa.</div>
+        <div class="tbl-scroll" id="dados-prov"></div>
+      </div>
+      <div class="panel">
+        <h3>Solos e areia vermelha por classe geológica (13)</h3>
+        <div class="desc">Carta Geológica de Angola 1:1.000.000. A confirmação conta os pontos vermelhos sobre a classe que são arenosos (grupo S da SUCS).</div>
+        <div class="tbl-scroll" id="dados-classes"></div>
+      </div>
+      <div class="panel">
+        <h3>Areia vermelha por classe geológica e província (km²)</h3>
+        <div class="tbl-scroll" id="dados-matriz"></div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Verificação independente com perfis WoSIS</h3>
+          <div class="desc">Perfis de solo vermelho da base WoSIS (ISRIC). Mostra a parte arenosa em cada zona, na base WoSIS e na base atual de pontos.</div>
+          <div class="tbl-scroll" id="dados-wosis"></div>
+        </div>
+        <div class="panel">
+          <h3>Áreas acrescentadas por evidência pontual (73)</h3>
+          <div class="desc">Círculos de 1,5 km em volta de pontos vermelhos fora da mancha, fundidos onde se sobrepõem.</div>
+          <div class="tbl-scroll" id="dados-acr"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Areia vermelha por unidade geológica</h3>
+        <div class="desc">Unidades da carta geológica com areia vermelha, da maior para a menor área.</div>
+        <div class="tbl-scroll" id="dados-unidades"></div>
+      </div>
+    </div>
+
+    <!-- ================= MAPAS DO RELATÓRIO ================= -->
+    <div class="view" id="view-mapas">
+      <div class="panel">
+        <h3>Mapas do relatório <span class="report-tag">Relatório 04026C01-MDJ-ET-CAR-01 · 11/12/2026</span></h3>
+        <div class="desc">Mapas finais entregues com o relatório. Clique num mapa para o ver em tamanho grande; clique de novo na imagem para ampliar.</div>
+        <div class="gal-grid" id="mapas-grid"></div>
+      </div>
+      <div id="lightbox"><div class="lb-bar"><span id="lb-title"></span><button class="ghost-btn" id="lb-close">Fechar</button></div><div class="lb-img"><img id="lb-img" alt=""></div></div>
+    </div>
+
     <div class="view" id="view-simulador">
       <div class="panel">
         <h3>Simulador de cenários — mancha de solos vermelhos</h3>
@@ -634,9 +888,13 @@ function renderAll(){
     document.getElementById('tb-provincias').textContent = DATA.provincias.features.length;
     document.getElementById('pontos-layer-label').textContent = `PONTOS GEOTÉCNICOS`;
   });
+  safe('classificação de areia vermelha', enrichPontos);
   safe('KPIs', renderKPIs);
   safe('gráficos', renderCharts);
   safe('mancha', renderManchaView);
+  safe('mancha (relatório)', renderManchaReport);
+  safe('areia vermelha', renderAreiaView);
+  safe('nota técnica', renderNotaView);
   safe('qualidade', renderQualityView);
   safe('mapa', prepareMap);
   safe('tabela de pontos', renderPontosTable);
@@ -651,7 +909,10 @@ function renderKPIs(){
   const grid = document.getElementById('kpi-grid');
   grid.innerHTML = [
     kpiCard(fmt(k.planilha.N_total_registros),'Total de registros', k.planilha.fonte_arquivo),
-    kpiCard(fmtKm2(k.mancha.area_atual_km2_projeto),'Área da mancha de solos vermelhos', k.mancha.fonte),
+    kpiCard(fmtN1(REPORT.fase2Km2)+' km²','Solos vermelhos (mancha Fase 2 do relatório)', `${REPORT.fase2Poligonos} polígonos, cerca de ${REPORT.fase2PctAngola}% de Angola. Geometria no mapa: polígono de referência (${fmtKm2(k.mancha.area_atual_km2_projeto)}).`,'accent-red'),
+    kpiCard(fmtN1(REPORT.areiaCorKm2)+' km²','Areia vermelha por cor e textura', `${REPORT.areiaCorPctAngola.toLocaleString('pt-PT')}% de Angola`),
+    kpiCard(fmtN1(REPORT.areiaNormaKm2)+' km²','Areia vermelha segundo a norma técnica', `${REPORT.areiaNormaPctAngola.toLocaleString('pt-PT')}% de Angola`,'accent-warn'),
+    kpiCard(fmt(REPORT.pontos),'Pontos de dados do relatório', `Mais ${REPORT.amostrasCCEC} amostras CCEC. Este painel carrega ${fmt(k.planilha.N_total_registros)} pontos com ensaio.`),
     kpiCard(fmt(k.mancha.pontos_reclassificados_geologo),'Pontos reclassificados pelo geólogo'),
     kpiCard(fmt(DATA.provincias.features.length),'Províncias mapeadas'),
   ].join('');
@@ -745,6 +1006,304 @@ function renderQualityView(){
     document.getElementById('q-colaps-pct').textContent = `${pct}%`;
     document.getElementById('colapsividade-cruzamento-panel').style.display = 'block';
   }
+}
+
+
+/* ================================================================
+   RELATÓRIO DE AREIA VERMELHA (04026C01-MDJ-ET-CAR-01, 11/12/2026)
+   Números transcritos do relatório; não são recalculados aqui.
+   ================================================================ */
+const REPORT = {
+  codigo: '04026C01-MDJ-ET-CAR-01', data: '11/12/2026', cliente: 'CCEC', autor: 'HUBGEO',
+  angolaKm2: 1248000,
+  fase1Km2: 891999.0, referenciaKm2: 886514.2, fase2Km2: 887596.7, fase2Poligonos: 83, fase2PctAngola: 71,
+  areiaCorKm2: 729028.4, areiaCorPctAngola: 58.4, areiaCorPctMancha: 82.1, areiaCorPoligonos: 28,
+  areiaNormaKm2: 744100.1, areiaNormaPctAngola: 59.6, areiaNormaPoligonos: 9,
+  normaDentroManchaKm2: 577803.4, normaAmarelosKm2: 166296.7,
+  comumKm2: 477254.9, normaAcrescentaKm2: 266845.2, normaExcluiKm2: 251773.5,
+  pontos: 9553, pontosExistentes: 9448, pontosCampo: 105, amostrasCCEC: 94,
+  validacaoPct: 87.8, chi2: 207.8,
+  geoClasses: [
+    {nome:'Grupo Kalahari: Formação Areias Ocre', area:222459.9, ok:636, tot:657, cor:'#F2C14E'},
+    {nome:'Grupo Kalahari: outras formações', area:127813.1, ok:627, tot:644, cor:'#F7E09B'},
+    {nome:'Quaternário: aluviões, areias e depósitos eólicos', area:82577.2, ok:482, tot:607, cor:'#FFF3C4'},
+    {nome:'Neogénico-Quaternário (inclui Formação Quelo)', area:6563.3, ok:3, tot:3, cor:'#E8A33D'},
+    {nome:'Paleogénico e Neogénico costeiros', area:27623.4, ok:154, tot:198, cor:'#D9B26F'},
+    {nome:'Cretácico (Kwango, Calonda e outras)', area:40271.3, ok:130, tot:187, cor:'#8DC17A'},
+    {nome:'Supergrupo Karoo e Jurássico', area:23877.9, ok:24, tot:38, cor:'#4E9A6B'},
+    {nome:'Supergrupo Congo Ocidental', area:17527.1, ok:67, tot:109, cor:'#7FB3D5'},
+    {nome:'Proterozoico Inferior: grupos metassedimentares', area:22068.9, ok:110, tot:131, cor:'#C39BD3'},
+    {nome:'Proterozoico: granitos, vulcânicas e intrusivas', area:38376.1, ok:490, tot:672, cor:'#8E5EA2'},
+    {nome:'Arcaico Inferior: Grupo Superior', area:56302.0, ok:349, tot:492, cor:'#C0504D'},
+    {nome:'Arcaico: Grupo Inferior e outras unidades', area:28612.7, ok:308, tot:400, cor:'#E39A93'},
+    {nome:'Arcaico: granitos', area:34868.5, ok:240, tot:343, cor:'#7A1F2B'},
+  ],
+  geoTotal: {ok:3620, tot:4481, area:728941.4},
+  textura: [
+    {nome:'Arenosos (SM, SC, SP, SW)', n:3651, pct:80.9, cor:'#E0B070'},
+    {nome:'Finos (CL, ML, MH, CH)', n:695, pct:15.4, cor:'#9C6EBE'},
+    {nome:'Com cascalho (GC, GM, GP, GW)', n:167, pct:3.7, cor:'#8FA0A8'},
+  ],
+  normaReq: [
+    ['1. Cor','Vermelha, castanho-avermelhada ou amarela','Cor registada nos pontos'],
+    ['2. Granulometria','15% a 50% da massa com diâmetro menor que 0,075 mm','Percentagem que passa na peneira n.º 200'],
+    ['3. Comportamento sob imersão','Perda de capacidade de carga maior que 70 kPa entre o estado natural e a imersão','Ensaio de carga na fase de projeto de cada obra'],
+  ],
+  wosis: [
+    ['Mancha de areia vermelha','76,5%','89,3%'],
+    ['Resto da mancha de solos vermelhos','48,6%','33,8%'],
+  ],
+  regras: [
+    'Manter todo o polígono de referência, incluindo os buracos internos.',
+    'Retirar o que estava fora de Angola (mar e países vizinhos).',
+    'Incluir toda a província de Luanda.',
+    'Acrescentar um círculo de 1,5 km em volta de cada ponto vermelho encontrado fora da mancha.',
+  ],
+  validacao: [
+    ['Pontos vermelhos dentro da mancha','87,8%'],
+    ['Pontos vermelhos dentro / fora','55% dentro; 26% fora'],
+    ['Pontos vermelhos a mais de 10 km da mancha','Nenhum'],
+    ['Significância estatística','Sim (χ² = 207,8; p < 0,001)'],
+    ['Validação intermédia (6.477 observações)','Mesma conclusão'],
+  ],
+  carta1965: [
+    {nome:'Dentro da mancha: solos ferralíticos', pct:69, cor:'#C6553A'},
+    {nome:'Fora da mancha: outros solos', pct:72, cor:'#8FA0A8'},
+  ],
+  buracos: [
+    ['A: Outros solos','Solos arenosos, pardacentos, pouco espessos ou encharcados',17,43406.0],
+    ['B: Exclusão pontual','Círculos, na maioria em volta de cidades',16,4981.4],
+    ['C: Recorte de fonte detalhada','Limites tirados de cartas mais detalhadas',23,15874.3],
+    ['P: Parcial (V31)','Parte da área foi integrada por pontos vermelhos (73,7 km²)',1,236.7],
+  ],
+  bases: [
+    ['Solos','SOTER / FAO-WRB, 349 unidades (224 vermelhas)'],
+    ['Geologia','Carta Geológica de Angola 1:1.000.000 (1988): 6.235 unidades, 86 formações'],
+    ['Divisão administrativa','Lei n.º 14/24: 21 províncias e 326 municípios'],
+    ['Grelha de amostragem','20 km × 20 km: 3.336 quadrículas (2.778 sobre a mancha da Fase 1)'],
+    ['Rede rodoviária','Cerca de 79.900 km, usada para planear as coletas'],
+    ['Carta histórica principal','Carta Generalizada dos Solos de Angola 1965, 1:3.000.000, georreferenciada com 49 pontos de controlo (polinómio de 3.ª ordem, RMSE de cerca de 1,0 km)'],
+    ['Cartas distritais','Huíla (1959), Huambo (1961), Moçâmedes (1962), Cabinda (1965), Uíge e Zaire (1972)'],
+    ['Armazenamento','WGS 84 (EPSG:4326), formato KML'],
+    ['Visualização','UTM 33S (EPSG:32733); UTM 34S para dados a leste de 18° E'],
+    ['Cálculo de áreas','Africa Albers Equal Area (ESRI:102022)'],
+    ['Verificação independente','Perfis WoSIS (ISRIC), Africa Soil Profiles Database'],
+  ],
+  produtos: [
+    ['Mancha de solos vermelhos','KML','Polígono vigente, para Google Earth ou SIG, com os 57 buracos e a sua categoria'],
+    ['Folha A3','PDF','Mapa final para impressão'],
+    ['Inventário das 73 áreas acrescentadas','Anexo A','Localização, área e evidência de cada área'],
+    ['Painel interativo','HTML','Mapa de consulta com informação ao clique'],
+    ['Relatório técnico cartográfico','DOCX / PDF','Português, inglês e mandarim'],
+  ],
+  conclusoes: [
+    'A Fase 1 reuniu a cartografia existente e produziu a primeira mancha, com 891.999,0 km².',
+    'A Fase 2 corrigiu essa mancha com 9.553 pontos (9.448 dados existentes e 105 coletas de campo) e 94 amostras da CCEC.',
+    'A mancha vigente tem 887.596,7 km², cerca de 71% de Angola, em 83 polígonos, e todas as alterações estão documentadas.',
+    'A mancha é confirmada pelos pontos (87,8% dos vermelhos estão dentro e nenhum está a mais de 10 km) e pela carta de solos de 1965.',
+    'A areia vermelha por cor ocupa 729.028,4 km²: 64% sobre coberturas sedimentares recentes, sobretudo do Grupo Kalahari, e 89,3% dos pontos vermelhos dentro dela são arenosos.',
+    'Pelos critérios da norma (cor e 15% a 50% de finos), a areia vermelha ocupa 744.100,1 km² e 73,7% dos pontos dentro dela cumprem a norma.',
+  ],
+  recomendacoes: [
+    'Adotar a mancha da Fase 2 como referência para todos os produtos do projeto.',
+    'Usar a mancha à escala regional, junto com os outros mapas do projeto.',
+    'Reunir a mancha e a base de pontos numa única base de dados geográfica para as próximas etapas.',
+  ],
+};
+
+/* ---------- CLASSIFICAÇÃO DE AREIA VERMELHA POR PONTO (lógica do relatório) ---------- */
+function corNorm(cor){ return String(cor||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+function corEhVermelha(cor){ const c=corNorm(cor); return /vermelh|vermelo|avermelhad/.test(c); }
+function corEhNorma(cor){ const c=corNorm(cor); return corEhVermelha(cor) || /amarel/.test(c); }
+function corConhecida(cor){
+  const c=corNorm(cor).trim();
+  return !!c && c!=='-' && !/sem classifica|nao informado/.test(c);
+}
+function sucsGrupo(sucs){
+  const v=String(sucs||'').trim().toUpperCase();
+  if(!v || /SEM/.test(v)) return null;
+  if(v[0]==='S') return 'S';
+  if(v[0]==='G') return 'G';
+  if(/^(CL|ML|MH|CH|OL|OH|PT)/.test(v)) return 'F';
+  return null;
+}
+const AREIA_COR_CLASSES = {
+  'Areia vermelha (cor + textura)': '#E0B070',
+  'Solo vermelho fino': '#9C6EBE',
+  'Solo vermelho com cascalho': '#8FA0A8',
+  'Vermelho sem textura': '#C6553A',
+  'Não vermelho': '#3E93A3',
+  'Sem cor': '#3A5560',
+};
+const NORMA_CLASSES = {
+  'Cumpre cor e textura (indicativo)': '#E0B070',
+  'Cor ok, textura fora (SUCS)': '#D2A24C',
+  'Cor fora da norma': '#3E93A3',
+  'Sem dado suficiente': '#3A5560',
+};
+function classeAreiaCor(p){
+  if(!corConhecida(p.cor)) return 'Sem cor';
+  if(!corEhVermelha(p.cor)) return 'Não vermelho';
+  const g=sucsGrupo(p.sucs);
+  if(g==='S') return 'Areia vermelha (cor + textura)';
+  if(g==='F') return 'Solo vermelho fino';
+  if(g==='G') return 'Solo vermelho com cascalho';
+  return 'Vermelho sem textura';
+}
+function classeNorma(p){
+  if(!corConhecida(p.cor)) return 'Sem dado suficiente';
+  if(!corEhNorma(p.cor)) return 'Cor fora da norma';
+  const v=String(p.sucs||'').trim().toUpperCase();
+  if(!v || /SEM/.test(v)) return 'Sem dado suficiente';
+  if(['SM','SC','SM-SC','SC-SM'].includes(v)) return 'Cumpre cor e textura (indicativo)';
+  return 'Cor ok, textura fora (SUCS)';
+}
+function enrichPontos(){
+  (DATA.pontos||[]).forEach(p=>{ p.areia_cor = classeAreiaCor(p); p.norma_indicativo = classeNorma(p); });
+}
+
+/* ---------- CLASSES GEOLÓGICAS DO RELATÓRIO (agrupamento aproximado das unidades da carta) ---------- */
+function geoClasseIdx(p){
+  if(!p) return -1;
+  const M=String(p.MAJ_UNIT||'').toUpperCase(), S=String(p.SUB_UNIT1||'').toUpperCase(), C=String(p.UNIT_CODE||'');
+  if(S.includes('KALAHARI')) return /kl2/.test(C) ? 0 : 1;
+  if(M==='QUATERNARY') return 2;
+  if(M==='NEOGENE - QUATERNARY') return 3;
+  if(['PALEOGENE','NEOGENE','PALEOGENE - NEOGENE'].includes(M)) return 4;
+  if(M==='CRETACEOUS' || M==='PALEOGENE - CRETACEOUS') return 5;
+  if(M.startsWith('KARRO') || M==='JURASSIC') return 6;
+  if(M.startsWith('CONGO OCCIDENTAL')) return 7;
+  if((M==='LOWER PROTEROZOIC' || M==='UPPER PROTEROZOIC') && S) return 8;
+  if(M==='LOWER PROTEROZOIC' || M==='UPPER PROTEROZOIC') return 9;
+  if(M==='LOWER ARCHEAN' && S.includes('UPPER')) return 10;
+  if(M==='ARCHEAN') return 12;
+  if(M==='LOWER ARCHEAN' || M==='UPPER ARCHEAN') return 11;
+  return -1;
+}
+function geoClasseTexto(p){
+  const i=geoClasseIdx(p);
+  if(i<0) return null;
+  const c=REPORT.geoClasses[i];
+  return {i, nome:c.nome, cor:c.cor, ok:c.ok, tot:c.tot, pct: Math.round(c.ok/c.tot*100)};
+}
+
+/* ---------- utilidades de desenho ---------- */
+const fmtN1 = n => n==null ? '—' : n.toLocaleString('pt-PT',{minimumFractionDigits:1,maximumFractionDigits:1});
+function hbarsHTML(rows, max){
+  const m = max || Math.max(...rows.map(r=>r.v));
+  return rows.map(r=>`<div class="hbar"><span>${r.label}</span><div class="track"><div class="fill" style="width:${Math.max(1,r.v/m*100).toFixed(1)}%;background:${r.cor||'var(--petrol)'}"></div></div><span class="num">${r.txt}</span></div>`).join('');
+}
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- VIEW: AREIA VERMELHA ---------- */
+function renderAreiaView(){
+  const R = REPORT;
+  document.getElementById('areia-kpis').innerHTML = [
+    kpiCard(fmtN1(R.fase2Km2)+' km²','Solos vermelhos (mancha Fase 2)', `${R.fase2Poligonos} polígonos · cerca de ${R.fase2PctAngola}% de Angola`,'accent-red'),
+    kpiCard(fmtN1(R.areiaCorKm2)+' km²','Areia vermelha por cor e textura', `${R.areiaCorPctAngola.toLocaleString('pt-PT')}% de Angola · ${R.areiaCorPctMancha.toLocaleString('pt-PT')}% da mancha · ${R.areiaCorPoligonos} polígonos`),
+    kpiCard(fmtN1(R.areiaNormaKm2)+' km²','Areia vermelha segundo a norma', `${R.areiaNormaPctAngola.toLocaleString('pt-PT')}% de Angola · ${R.areiaNormaPoligonos} polígonos`,'accent-warn'),
+    kpiCard('48,1%','Areia vermelha sobre o Grupo Kalahari', '350.273,0 km², dos quais 222.459,9 km² na Formação Areias Ocre'),
+  ].join('');
+  document.getElementById('areia-bars').innerHTML = hbarsHTML([
+    {label:'Solos vermelhos (Fase 2)', v:R.fase2Km2, txt:fmtN1(R.fase2Km2), cor:'#C6553A'},
+    {label:'Areia vermelha: norma', v:R.areiaNormaKm2, txt:fmtN1(R.areiaNormaKm2), cor:'#D2A24C'},
+    {label:'Areia vermelha: cor e textura', v:R.areiaCorKm2, txt:fmtN1(R.areiaCorKm2), cor:'#E0B070'},
+  ], R.angolaKm2);
+  document.getElementById('areia-comp-note').textContent =
+    `Barras em proporção de Angola. Dentro da areia vermelha por cor, 89,3% dos pontos vermelhos são arenosos; no resto da mancha de solos vermelhos, só 33,8%. 94,8% dos Arenossolos dentro da mancha foram classificados como areia vermelha.`;
+  document.getElementById('areia-norma-bars').innerHTML = hbarsHTML([
+    {label:'Comum aos dois critérios', v:R.comumKm2, txt:fmtN1(R.comumKm2), cor:'#E0B070'},
+    {label:'Só na norma (sobretudo amarelos)', v:R.normaAcrescentaKm2, txt:fmtN1(R.normaAcrescentaKm2), cor:'#D2A24C'},
+    {label:'Só na cor (areias limpas)', v:R.normaExcluiKm2, txt:fmtN1(R.normaExcluiKm2), cor:'#C6553A'},
+  ]);
+  const gc = R.geoClasses;
+  document.getElementById('areia-geo-bars').innerHTML = hbarsHTML(gc.map(c=>({
+    label:c.nome, v:c.ok/c.tot, txt:Math.round(c.ok/c.tot*100)+'% arenosos', cor:c.cor })), 1);
+  document.getElementById('areia-geo-table').innerHTML = gc.map(c=>`<tr>
+      <td><span class="badge" style="background:${c.cor}"></span>${c.nome}</td>
+      <td class="num-cell">${c.area!=null ? fmtN1(c.area)+' km²' : '—'}</td>
+      <td class="num-cell">${fmt(c.ok)} de ${fmt(c.tot)}</td>
+      <td class="num-cell">${Math.round(c.ok/c.tot*100)}%</td></tr>`).join('') +
+    `<tr><td><b>Total</b></td><td class="num-cell">${fmtN1(R.geoTotal.area)} km²</td><td class="num-cell">${fmt(R.geoTotal.ok)} de ${fmt(R.geoTotal.tot)}</td><td class="num-cell">81%</td></tr>`;
+  document.getElementById('areia-textura-bars').innerHTML = hbarsHTML(R.textura.map(t=>({label:t.nome, v:t.n, txt:`${fmt(t.n)} · ${t.pct.toLocaleString('pt-PT')}%`, cor:t.cor})));
+  document.getElementById('areia-norma-req').innerHTML = R.normaReq.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  document.getElementById('areia-norma-pontos').textContent =
+    'Dos 9.553 pontos, 9.446 têm cor e granulometria: 9.006 cumprem a cor, 5.197 têm 15% a 50% de finos e 5.016 cumprem os dois requisitos, na maioria areias siltosas (SM, 3.234) e argilosas (SC, 1.431). Dentro da mancha da norma, 73,7% dos pontos cumprem a norma; fora dela, 24,3%. Da área da norma, 577.803,4 km² estão dentro da mancha de solos vermelhos e 166.296,7 km² são solos amarelos com a mesma granulometria.';
+  document.getElementById('areia-wosis').innerHTML = R.wosis.map(r=>`<tr><td>${r[0]}</td><td class="num-cell">${r[1]}</td><td class="num-cell">${r[2]}</td></tr>`).join('');
+
+  // classificação dos pontos carregados
+  const ens = (DATA.pontos||[]).filter(p=>p.source_type==='ensaio' || p.source_type==null);
+  const cA = {}, cN = {};
+  ens.forEach(p=>{ cA[p.areia_cor]=(cA[p.areia_cor]||0)+1; cN[p.norma_indicativo]=(cN[p.norma_indicativo]||0)+1; });
+  const rowsA = Object.keys(AREIA_COR_CLASSES).filter(k=>cA[k]).map(k=>({label:k, v:cA[k], txt:fmt(cA[k]), cor:AREIA_COR_CLASSES[k]}));
+  const rowsN = Object.keys(NORMA_CLASSES).filter(k=>cN[k]).map(k=>({label:k, v:cN[k], txt:fmt(cN[k]), cor:NORMA_CLASSES[k]}));
+  document.getElementById('areia-app-bars').innerHTML =
+    `<div class="foot-note" style="margin:0 0 4px;">Por cor e textura</div>${hbarsHTML(rowsA)}<div class="foot-note" style="margin:10px 0 4px;">Norma (indicativo)</div>${hbarsHTML(rowsN)}`;
+  const verm = ens.filter(p=>corEhVermelha(p.cor) && sucsGrupo(p.sucs));
+  const aren = verm.filter(p=>sucsGrupo(p.sucs)==='S').length;
+  document.getElementById('areia-app-note').textContent = verm.length
+    ? `Nos ${fmt(ens.length)} pontos com ensaio deste painel, ${fmt(verm.length)} são vermelhos com SUCS e ${(aren/verm.length*100).toFixed(1).replace('.',',')}% deles são arenosos (o relatório, com a base completa de 9.553 pontos, encontrou 80,9%).`
+    : '';
+}
+
+/* ---------- VIEW: NOTA TÉCNICA ---------- */
+function renderNotaView(){
+  const R = REPORT;
+  document.getElementById('nota-kpis').innerHTML = [
+    kpiCard(fmtN1(R.fase1Km2)+' km²','Mancha da Fase 1','Só cartografia existente'),
+    kpiCard(fmtN1(R.fase2Km2)+' km²','Mancha da Fase 2 (vigente)',`${R.fase2Poligonos} polígonos, 57 buracos internos`,'accent-red'),
+    kpiCard(fmt(R.pontos),'Pontos de dados',`${fmt(R.pontosExistentes)} existentes + ${R.pontosCampo} coletas de campo, mais ${R.amostrasCCEC} amostras CCEC`),
+    kpiCard(R.validacaoPct.toLocaleString('pt-PT')+'%','Pontos vermelhos dentro da mancha','Nenhum a mais de 10 km','accent-ok'),
+  ].join('');
+  document.getElementById('nota-regras').innerHTML = R.regras.map(r=>`<li>${r}</li>`).join('');
+  document.getElementById('nota-validacao').innerHTML = R.validacao.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  document.getElementById('nota-1965').innerHTML = hbarsHTML(R.carta1965.map(c=>({label:c.nome, v:c.pct, txt:c.pct+'%', cor:c.cor})), 100);
+  document.getElementById('nota-buracos').innerHTML = R.buracos.map(b=>`<tr><td>${b[0]}</td><td>${b[1]}</td><td class="num-cell">${b[2]}</td><td class="num-cell">${fmtN1(b[3])} km²</td></tr>`).join('');
+  document.getElementById('nota-bases').innerHTML = R.bases.map(b=>`<tr><td>${b[0]}</td><td>${b[1]}</td></tr>`).join('');
+  document.getElementById('nota-produtos').innerHTML = R.produtos.map(b=>`<tr><td>${b[0]}</td><td>${b[1]}</td><td>${b[2]}</td></tr>`).join('');
+  document.getElementById('nota-conclusoes').innerHTML = R.conclusoes.map(c=>`<li>${c}</li>`).join('');
+  document.getElementById('nota-recomendacoes').innerHTML = R.recomendacoes.map(c=>`<li>${c}</li>`).join('');
+}
+
+/* ---------- Mancha: painel de fases ---------- */
+function renderManchaReport(){
+  const R = REPORT;
+  document.getElementById('mancha-fases-bars').innerHTML = hbarsHTML([
+    {label:'Fase 1 (cartografia existente)', v:R.fase1Km2, txt:fmtN1(R.fase1Km2), cor:'#8A6D4C'},
+    {label:'Polígono de referência (no mapa)', v:R.referenciaKm2, txt:fmtN1(R.referenciaKm2), cor:'#3E93A3'},
+    {label:'Fase 2 (vigente no relatório)', v:R.fase2Km2, txt:fmtN1(R.fase2Km2), cor:'#C6553A'},
+  ], R.angolaKm2);
+  document.getElementById('mancha-balanco').innerHTML = [
+    ['Polígono de referência', fmtN1(R.referenciaKm2)+' km²'],
+    ['(−) Área fora de Angola retirada','Regra 2'],
+    ['(+) Parte de Luanda acrescentada','Regra 3'],
+    ['(+) 73 áreas acrescentadas por pontos vermelhos','+1.382 km² (0,16% da mancha)'],
+    ['= Mancha de solos vermelhos, Fase 2', fmtN1(R.fase2Km2)+' km² (+0,12%)'],
+  ].map(r=>`<tr><td>${r[0]}</td><td class="num-cell">${r[1]}</td></tr>`).join('');
+}
+
+/* ---------- Cores dos pontos conforme o modo ---------- */
+let pontoModo = 'cor';
+function corDoPonto(pt){
+  if(pontoModo==='areiaCor') return AREIA_COR_CLASSES[pt.areia_cor] || '#3A5560';
+  if(pontoModo==='norma') return NORMA_CLASSES[pt.norma_indicativo] || '#3A5560';
+  return corToColor(pt.cor);
+}
+function renderModoLegenda(){
+  const el = document.getElementById('ponto-modo-legenda');
+  if(!el) return;
+  const dict = pontoModo==='areiaCor' ? AREIA_COR_CLASSES : pontoModo==='norma' ? NORMA_CLASSES : null;
+  if(!dict){ el.innerHTML = 'Cor conforme registada na base de origem.'; return; }
+  const counts = {};
+  pontosNoMapa.forEach(p=>{ const k = pontoModo==='areiaCor'?p.areia_cor:p.norma_indicativo; counts[k]=(counts[k]||0)+1; });
+  el.innerHTML = Object.entries(dict).map(([k,c])=>`<div><span class="badge" style="background:${c}"></span>${k} <span class="mono" style="color:var(--text-dim)">${fmt(counts[k]||0)}</span></div>`).join('') +
+    (pontoModo==='norma' ? '<div class="foot-note" style="margin-top:4px;">Indicativo: usa SUCS SM/SC no lugar da % passante na peneira n.º 200, que esta base não tem.</div>' : '');
+}
+function applyPontoModo(){
+  if(!layerRefs.pontos) return;
+  layerRefs.pontos.eachLayer(m=>m.setStyle({fillColor: corDoPonto(m.ptData)}));
+  renderModoLegenda();
+  applyCorFilter();
 }
 
 /* ---------- MAPA ---------- */
@@ -897,7 +1456,7 @@ function initMap(){
   layerRefs.pontos = L.layerGroup();
   pontosNoMapa.forEach(pt=>{
     const marker = L.circleMarker([pt.lat, pt.lon], {
-      radius:3.5, color:'#0A1720', weight:0.6, fillColor:corToColor(pt.cor), fillOpacity:0.85
+      radius:3.5, color:'#0A1720', weight:0.6, fillColor:corDoPonto(pt), fillOpacity:0.85
     });
     marker.ptData = pt;
     marker.on('click', (e)=>{ L.DomEvent.stopPropagation(e); showInspectPonto(pt); });
@@ -929,6 +1488,16 @@ function initMap(){
     cores.map(c=>`<option value="${c}">${c}</option>`).join('');
   corSelect.onchange = applyCorFilter;
 
+  const modoSel = document.getElementById('ponto-modo-select');
+  modoSel.value = pontoModo;
+  modoSel.onchange = () => { pontoModo = modoSel.value; applyPontoModo(); };
+  renderModoLegenda();
+  geoClasseLayer = null;
+  const chkGc = document.getElementById('chk-geoclasse');
+  if(chkGc && chkGc.checked) toggleGeoClasse(true);
+  relLayerObjs = {};
+  document.querySelectorAll('[data-rel]').forEach(c=>{ if(c.checked) toggleRel(c.dataset.rel, true); });
+
   // clique em área vazia do mapa investiga a coordenada
   map.on('click', (e)=> showInspectLocation(e.latlng.lat, e.latlng.lng));
 
@@ -957,10 +1526,14 @@ function showInspectPonto(pt){
     <div class="inspect-field"><div class="k">SUCS</div><div class="v">${pt.sucs||'Não disponível.'}</div></div>
     <div class="inspect-field"><div class="k">Colapsividade</div><div class="v">${pt.colapsividade||'Não disponível.'}</div></div>
     <div class="inspect-field"><div class="k">Comportamento subleito</div><div class="v">${pt.subleito||'Não disponível.'}</div></div>
+    <div class="inspect-field"><div class="k">Areia vermelha (cor + textura)</div><div class="v"><span class="badge" style="background:${AREIA_COR_CLASSES[pt.areia_cor]}"></span>${pt.areia_cor||'—'}</div></div>
+    <div class="inspect-field"><div class="k">Critério da norma (indicativo)</div><div class="v"><span class="badge" style="background:${NORMA_CLASSES[pt.norma_indicativo]}"></span>${pt.norma_indicativo||'—'}</div></div>
     <div class="inspect-field"><div class="k">Situação da mancha</div><div class="v">${dentroStr}</div></div>
+    <div class="inspect-field"><div class="k">Classe geológica (relatório)</div><div class="v" id="inspect-geoclasse">a verificar…</div></div>
     <div class="foot-note" style="margin-top:14px;">Modo ${dataSourceMode==='live'?'API ao vivo (PostGIS)':'dados estáticos embutidos'}.</div>
   `;
   lastInspection = {type:'ponto', lat: pt.lat, lon: pt.lon, dados: pt};
+  fillGeoClasse(pt.lat, pt.lon);
   document.getElementById('dossie-pdf-btn').style.display = 'block';
   document.getElementById('dossie-print-btn').style.display = 'block';
 }
@@ -994,7 +1567,8 @@ function showInspectLocation(lat, lon){
   const nearestHtml = withDist.map(({p,d}) => `
     <div class="inspect-field">
       <div class="k">${d.toFixed(2)} km — ${origemLabel[p.source_type] || p.source_type} ${p.identificacao?('· '+p.identificacao):''}</div>
-      <div class="v" style="font-size:12px;">${p.cor||'Não disponível'} · AASHTO ${p.aashto||'—'} · ${p.provincia||'—'}</div>
+      <div class="v" style="font-size:12px;">${p.cor||'Não disponível'} · SUCS ${p.sucs||'—'} · AASHTO ${p.aashto||'—'} · ${p.provincia||'—'}</div>
+      <div class="v" style="font-size:11.5px;color:var(--text-muted);"><span class="badge" style="background:${AREIA_COR_CLASSES[p.areia_cor]}"></span>${p.areia_cor||'—'}</div>
     </div>`).join('');
 
   document.getElementById('inspect-content').innerHTML = `
@@ -1007,12 +1581,14 @@ function showInspectLocation(lat, lon){
       dentroMancha===true ? '<span class="pill in">Dentro da mancha</span>' :
       dentroMancha===false ? '<span class="pill out">Fora da mancha</span>' : 'Não disponível.'
     }</div></div>
+    <div class="inspect-field"><div class="k">Classe geológica (relatório)</div><div class="v" id="inspect-geoclasse">a verificar…</div></div>
     <h3 style="font-size:12.5px;margin:16px 0 6px;color:var(--text-dim);">PONTOS MAIS PRÓXIMOS</h3>
     <div class="foot-note" style="margin-bottom:8px;">"—" ou "Não disponível" indica que aquela camada de origem não coleta esse dado (ex.: coleta de campo não tem classificação de laboratório).</div>
     ${nearestHtml || '<div class="empty-hint">Nenhum ponto encontrado.</div>'}
     <div class="foot-note" style="margin-top:14px;">Calculado no navegador a partir dos ${fmt(pontosNoMapa.length)} pontos carregados — distância em linha reta (haversine), não distância por estrada.</div>
   `;
   lastInspection = {type:'local', lat, lon, provincia: provFeat ? provFeat.properties.nome : null, dentroMancha, proximos: withDist};
+  fillGeoClasse(lat, lon);
   document.getElementById('dossie-pdf-btn').style.display = 'block';
   document.getElementById('dossie-print-btn').style.display = 'block';
 }
@@ -1023,6 +1599,10 @@ function renderPontosTable(){
   const provSel = document.getElementById('f-provincia');
   const corSel = document.getElementById('f-cor');
   const aashtoSel = document.getElementById('f-aashto');
+  const areiaSel = document.getElementById('f-areia');
+  areiaSel.innerHTML = '<option value="">Toda classificação de areia vermelha</option>' +
+    Object.keys(AREIA_COR_CLASSES).map(k=>`<option value="${k}">${k}</option>`).join('') +
+    Object.keys(NORMA_CLASSES).map(k=>`<option value="norma:${k}">Norma: ${k}</option>`).join('');
   provSel.innerHTML = '<option value="">Todas as províncias</option>';
   corSel.innerHTML = '<option value="">Todas as cores</option>';
   aashtoSel.innerHTML = '<option value="">Todo AASHTO</option>';
@@ -1038,12 +1618,14 @@ function renderPontosTable(){
   if(qp.get('cor')) corSel.value = qp.get('cor');
   if(qp.get('aashto')) aashtoSel.value = qp.get('aashto');
   if(qp.get('busca')) document.getElementById('f-search').value = qp.get('busca');
+  if(qp.get('areia')) areiaSel.value = qp.get('areia');
 
   function render(){
-    const fp=provSel.value, fc=corSel.value, fa=aashtoSel.value;
+    const fp=provSel.value, fc=corSel.value, fa=aashtoSel.value, fr=areiaSel.value;
     const fs=document.getElementById('f-search').value.toLowerCase();
     let rows = DATA.pontos.filter(p=>
       (!fp||p.provincia===fp) && (!fc||p.cor===fc) && (!fa||p.aashto===fa) &&
+      (!fr || (fr.startsWith('norma:') ? p.norma_indicativo===fr.slice(6) : p.areia_cor===fr)) &&
       (!fs || (String(p.identificacao||'').toLowerCase().includes(fs) || String(p.obra||'').toLowerCase().includes(fs)))
     );
     currentFilteredPoints = rows;
@@ -1055,10 +1637,12 @@ function renderPontosTable(){
         <td>${p.fonte||'—'}</td>
         <td><span class="badge" style="background:${corToColor(p.cor)}"></span>${p.cor||'Não disponível'}</td>
         <td>${p.aashto||'Não disponível'}</td><td>${p.sucs||'Não disponível'}</td>
+        <td><span class="badge" style="background:${AREIA_COR_CLASSES[p.areia_cor]}"></span>${p.areia_cor||'—'}</td>
+        <td>${p.norma_indicativo||'—'}</td>
         <td>${p.colapsividade||'Não disponível'}</td>
       </tr>`).join('');
   }
-  provSel.onchange = render; corSel.onchange = render; aashtoSel.onchange = render;
+  provSel.onchange = render; corSel.onchange = render; aashtoSel.onchange = render; areiaSel.onchange = render;
   document.getElementById('f-search').oninput = render;
   render();
 
@@ -1078,7 +1662,7 @@ function downloadBlob(content, filename, mime){
 }
 
 function exportPontosCSV(){
-  const cols = ['identificacao','obra','provincia','fonte','cor','aashto','sucs','colapsividade','subleito','lat','lon','dentro_mancha'];
+  const cols = ['identificacao','obra','provincia','fonte','cor','aashto','sucs','areia_cor','norma_indicativo','colapsividade','subleito','lat','lon','dentro_mancha'];
   const header = cols.join(';');
   const esc = v => v==null ? '' : String(v).replace(/;/g,',').replace(/\n/g,' ');
   const lines = currentFilteredPoints.map(p => cols.map(c=>esc(p[c])).join(';'));
@@ -1097,7 +1681,7 @@ function exportPontosGeoJSON(){
 }
 function copyShareLink(){
   const params = new URLSearchParams();
-  const map1 = {'f-provincia':'provincia','f-cor':'cor','f-aashto':'aashto','f-search':'busca'};
+  const map1 = {'f-provincia':'provincia','f-cor':'cor','f-aashto':'aashto','f-areia':'areia','f-search':'busca'};
   Object.entries(map1).forEach(([id,key])=>{
     const el = document.getElementById(id);
     if(el && el.value) params.set(key, el.value);
@@ -1187,6 +1771,50 @@ async function togglePedologia(checked){
     map.removeLayer(pedologiaLayer);
   }
 }
+async function fillGeoClasse(lat, lon){
+  const el = () => document.getElementById('inspect-geoclasse');
+  const geo = await ensureGeologiaData();
+  if(!el()) return;
+  if(!geo){ el().textContent = 'Camada de geologia não carregou.'; return; }
+  const f = pointInFeatureCollection(lon, lat, geo);
+  const gc = f ? geoClasseTexto(f.properties) : null;
+  if(!gc){ el().textContent = 'Sem unidade geológica neste local.'; return; }
+  el().innerHTML = `<span class="badge" style="background:${gc.cor}"></span>${esc(gc.nome)}<div class="foot-note" style="margin-top:3px;">No relatório, ${gc.pct}% dos pontos vermelhos sobre esta classe são arenosos (${fmt(gc.ok)} de ${fmt(gc.tot)}). Unidade ${esc(f.properties.UNIT_CODE||'—')}.</div>`;
+  if(lastInspection && lastInspection.lat===lat && lastInspection.lon===lon) lastInspection.geoClasse = gc;
+}
+let geoClasseLayer = null;
+async function toggleGeoClasse(checked){
+  const statusEl = document.getElementById('geoclasse-status');
+  if(!map) return;
+  if(checked){
+    if(!geoClasseLayer){
+      statusEl.textContent = 'carregando…';
+      const data = await ensureGeologiaData();
+      if(!data){ statusEl.textContent = 'falhou ao carregar'; return; }
+      geoClasseLayer = L.geoJSON(data, {
+        style: f => { const i = geoClasseIdx(f.properties); return {color:'#0A1720', weight:0.3, fillColor: i<0 ? '#3A5560' : REPORT.geoClasses[i].cor, fillOpacity:0.55}; },
+        onEachFeature: (f,l) => l.on('click', (e)=>{ L.DomEvent.stopPropagation(e); showInspectGeoClasse(f.properties); })
+      });
+      statusEl.textContent = '13 classes';
+    }
+    map.addLayer(geoClasseLayer);
+    if(layerRefs.pontos && map.hasLayer(layerRefs.pontos)) layerRefs.pontos.bringToFront && layerRefs.pontos.eachLayer(m=>m.bringToFront());
+  } else if(geoClasseLayer){
+    map.removeLayer(geoClasseLayer);
+  }
+}
+function showInspectGeoClasse(p){
+  const gc = geoClasseTexto(p);
+  document.getElementById('inspect-content').innerHTML = `
+    <div class="inspect-field"><div class="k">Classe geológica (agrupamento do relatório)</div><div class="v">${gc ? `<span class="badge" style="background:${gc.cor}"></span>${esc(gc.nome)}` : 'Fora das 13 classes'}</div></div>
+    ${gc ? `<div class="inspect-field"><div class="k">Pontos vermelhos arenosos nesta classe (relatório)</div><div class="v">${fmt(gc.ok)} de ${fmt(gc.tot)} (${gc.pct}%)</div></div>` : ''}
+    ${gc && REPORT.geoClasses[gc.i].area!=null ? `<div class="inspect-field"><div class="k">Área de areia vermelha na classe</div><div class="v">${fmtN1(REPORT.geoClasses[gc.i].area)} km²</div></div>` : ''}
+    <div class="inspect-field"><div class="k">Código da unidade</div><div class="v">${esc(p.UNIT_CODE||'—')}</div></div>
+    <div class="inspect-field"><div class="k">Supergrupo / grupo</div><div class="v">${esc(p.MAJ_UNIT||'—')}${p.SUB_UNIT1?(' · '+esc(p.SUB_UNIT1)):''}</div></div>
+    <div class="inspect-field"><div class="k">Litologia</div><div class="v" style="font-size:12px;">${esc(p.DESCRIP||'Não disponível.')}</div></div>
+    <div class="foot-note" style="margin-top:14px;">O agrupamento das unidades nas 13 classes é feito aqui a partir dos atributos da carta (supergrupo, grupo e código). Pode diferir em unidades de fronteira do agrupamento usado no relatório; as áreas oficiais são as do relatório.</div>
+  `;
+}
 function showInspectGeologia(p){
   document.getElementById('inspect-content').innerHTML = `
     <div class="inspect-field"><div class="k">Código da unidade</div><div class="v">${p.UNIT_CODE||'—'}</div></div>
@@ -1211,6 +1839,170 @@ function showInspectPedologia(p){
 }
 document.getElementById('chk-geologia').addEventListener('change', e => { if(map) toggleGeologia(e.target.checked); });
 document.getElementById('chk-pedologia').addEventListener('change', e => { if(map) togglePedologia(e.target.checked); });
+document.getElementById('chk-geoclasse').addEventListener('change', e => { if(map) toggleGeoClasse(e.target.checked); });
+
+const REL = {"prov":[["Moxico",125960.6,100884.7,100746.0,60181.3,55262.9,989,0,219],["Lunda-Norte",98779.9,93572.5,88087.5,64631.0,56798.0,818,31,508],["Lunda-Sul",82110.3,78958.8,78317.1,34035.6,33968.1,857,2,218],["Cubango",91149.3,65677.8,64482.2,33569.3,32086.1,1197,0,382],["Huíla",78926.2,64046.9,59577.5,64666.2,49637.7,1116,0,600],["Cunene",77175.8,52946.2,52893.0,61698.2,38309.8,105,0,103],["Bié",70678.7,62175.3,48415.2,54082.2,43534.2,734,0,437],["Malanje",86751.3,54964.8,38463.9,74516.9,37989.6,147,5,70],["Uíge",62612.3,58498.6,31954.8,40164.9,16704.5,91,19,60],["Cuando",108973.0,29078.7,28981.0,16992.0,2172.3,416,0,99],["Cuanza-Sul",55590.4,51484.3,28920.7,47968.3,28003.1,1463,21,1048],["Moxico-Leste",75127.9,21440.7,21390.6,50049.8,15486.7,391,0,325],["Zaire",37232.7,34551.3,17671.8,37106.4,17669.1,9,9,9],["Namibe",57064.1,15985.3,15192.4,25429.9,9734.2,43,0,2],["Bengo",20310.0,15006.0,14033.4,17925.0,12918.4,189,3,46],["Icolo e Bengo",17151.0,13233.9,10255.0,11060.9,5722.5,92,9,23],["Huambo",33310.4,30873.5,9838.5,22821.5,9362.5,357,0,116],["Benguela",39173.2,16706.3,7174.3,12643.0,2184.5,226,0,95],["Cuanza-Norte",20472.8,19606.4,6860.5,6516.6,4845.4,261,4,140],["Cabinda",7179.0,6561.5,4136.0,6917.3,4120.8,3,0,1],["Luanda",1646.2,1645.6,1635.2,744.9,744.7,49,2,12],["Angola",1247375.1,887899.0,729026.5,743721.4,477255.0,9553,105,4513]],"classes":[["Grupo Kalahari — Formação Areias Ocre (Neogénico)",292562.1,222801.7,222459.9,30.5,657,636,96.8],["Grupo Kalahari — outras formações (Paleogénico)",198827.6,135040.5,127813.1,17.5,644,627,97.4],["Quaternário — aluviões, areias e depósitos eólicos",189377.9,94812.8,82577.2,11.3,607,482,79.4],["Arcaico Inferior — Grupo Superior (gnaisses e xistos)",91627.6,71600.3,56302.0,7.7,492,349,70.9],["Cretácico (Formações Kwango, Calonda e outras)",63338.7,49033.8,40271.3,5.5,187,130,69.5],["Proterozoico — granitos, vulcânicas e intrusivas",79284.4,52296.0,38376.1,5.3,672,490,72.9],["Arcaico — granitos",77319.6,54303.6,34868.5,4.8,343,240,70.0],["Arcaico — Grupo Inferior e outras unidades",53824.0,35949.4,28612.7,3.9,400,308,77.0],["Paleogénico e Neogénico costeiros (Cacuaco-Luanda, Quifangondo, Gratidão…)",39027.7,33825.2,27623.4,3.8,198,154,77.8],["Supergrupo Karoo e Jurássico (Grupo Cassanje, Stormberg)",38766.6,29798.7,23877.9,3.3,38,24,63.2],["Proterozoico Inferior — grupos metassedimentares (Bale, Oendolongo, Chela…)",37730.0,31174.3,22068.9,3.0,131,110,84.0],["Supergrupo Congo Ocidental (Xisto-Gresoso, Xisto-Calcário…)",78950.4,70577.3,17527.1,2.4,109,67,61.5],["Neogénico-Quaternário (inclui a Formação Quelo)",7123.7,6578.2,6563.3,0.9,3,3,100.0],["Total",1247760.3,887791.6,728941.4,100.0,4481,3620,80.8]],"matriz":[["Classe geológica","Moxico","Lunda-Norte","Lunda-Sul","Cubango","Huíla","Cunene","Bié","Malanje","Uíge","Cuando","Cuanza-Sul","Moxico-Leste","Zaire","Namibe","Bengo","Icolo e Bengo","Huambo","Benguela","Cuanza-Norte","Cabinda","Luanda","Total"],["Grupo Kalahari — Formação Areias Ocre (Neogénico)",71834.8,43511.4,53252.0,5712.9,11085.0,15683.2,400.6,0.0,0.0,13263.3,0.0,7717.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,222460.1],["Grupo Kalahari — outras formações (Paleogénico)",20370.2,15498.1,8855.4,34318.9,2771.2,699.0,12369.3,13725.9,9507.3,9437.4,0.0,123.1,4.2,0.0,0.0,0.0,132.9,0.0,0.0,0.0,0.0,127813.0],["Quaternário — aluviões, areias e depósitos eólicos",6645.9,3145.9,3386.2,13276.8,7623.1,31764.9,2144.3,3628.2,111.4,5858.2,1130.0,582.7,768.1,93.9,302.7,918.0,833.4,65.3,74.6,53.0,170.6,82577.2],["Arcaico Inferior — Grupo Superior (gnaisses e xistos)",10.0,4461.1,1300.7,3258.0,4825.5,264.1,10456.0,2450.7,151.4,0.0,4511.9,3811.9,6516.1,5103.8,5332.3,364.0,2526.4,451.7,504.1,1.9,0.0,56301.7],["Cretácico (Formações Kwango, Calonda e outras)",74.1,9476.6,1720.4,0.0,65.5,0.0,128.7,5548.7,17224.4,0.0,1084.0,0.0,1850.3,137.4,179.8,1098.0,44.9,184.5,758.7,695.1,0.0,40271.2],["Proterozoico — granitos, vulcânicas e intrusivas",0.0,717.0,168.3,4213.6,13482.9,3066.4,369.7,74.4,70.8,0.0,7468.6,0.0,1939.6,1440.8,130.8,265.1,2160.3,2137.2,665.4,5.0,0.0,38376.1],["Arcaico — granitos",0.0,501.6,702.1,0.0,13157.0,0.0,1411.8,0.0,0.0,0.0,5084.0,0.0,385.5,5682.5,1016.2,135.4,2708.2,4080.4,3.7,0.0,0.0,34868.3],["Arcaico — Grupo Inferior e outras unidades",0.0,5718.2,6351.1,0.0,8.1,0.0,355.2,572.2,0.0,0.0,3039.8,567.3,919.4,2557.7,3297.5,192.3,82.3,254.8,4677.0,19.6,0.0,28612.3],["Paleogénico e Neogénico costeiros (Cacuaco-Luanda, Quifangondo, Gratidão…)",108.1,0.0,0.0,81.1,0.0,0.0,15345.1,0.0,0.0,0.0,232.1,0.0,2099.4,71.7,555.7,7051.5,768.2,0.0,2.2,194.0,1113.9,27623.1],["Supergrupo Karoo e Jurássico (Grupo Cassanje, Stormberg)",1702.9,2388.6,1405.2,673.2,0.0,0.0,5275.6,8221.0,0.0,352.2,0.0,3859.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,23877.9],["Proterozoico Inferior — grupos metassedimentares (Bale, Oendolongo, Chela…)",0.0,716.7,1175.6,2947.8,6559.1,1415.4,67.0,0.0,900.6,69.9,1721.3,3280.0,242.9,84.8,2137.0,106.0,581.8,0.4,62.4,0.0,0.0,22068.8],["Supergrupo Congo Ocidental (Xisto-Gresoso, Xisto-Calcário…)",0.0,1040.5,0.0,0.0,0.0,0.0,91.9,4242.7,3988.9,0.0,4649.0,1398.7,852.2,0.0,1074.3,76.4,0.0,0.0,112.4,0.0,0.0,17527.0],["Neogénico-Quaternário (inclui a Formação Quelo)",0.0,911.8,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2092.2,19.8,0.0,48.3,0.0,0.0,0.0,3167.4,323.8,6563.2],["Total",100746.0,88087.4,78317.1,64482.2,59577.5,52893.0,48415.2,38463.9,31954.8,28981.0,28920.7,21340.0,17669.8,15192.4,14026.3,10255.0,9838.5,7174.3,6860.5,4135.9,1608.3,728939.8]],"unidades":[["N1-N21kl2","NEOGENE","Kalahari Group","Ocre Sand Formation","Sand Clay",222459.9,30.52],["P2-N2kl","PALEOGENE","Kalahari Group",null,"Sand Gravel Conglomerate Lignite",116223.6,15.94],["AR12","LOWER ARCHEAN","UPPER GROUP",null,"Bt-hbl Bt-hy Gnt-bimic gn w disthene & gph Amph Bt & bimica sch Leptite Qtzt In ultramet zones-tonalite plagiomagmatite plagiogr",56302.0,7.72],["Qap","QUATERNARY",null,null,"Sand Alluvial  Proluvial Clay",47830.5,6.56],["C_AR2","ARCHEAN",null,null,"Biotite garnite",32621.8,4.48],["Qiva","QUATERNARY",null,null,"Sand Alluvial Gravel",27679.6,3.8],["K2s-tkw","CRETACEOUS",null,"Kwango Formation","Arkose sandstone Conglomerate Argillite Siltstone",22256.0,3.05],["AR11","LOWER ARCHEAN","LOWER GROUP",null,"Bipyx Hy Bt-gnt-hy Amph-pyx plagiogn Amlite Eclogite Cor-sil gn Qtzt Iron Qtzt In ultramet zones-plagiomig enderbite charn",17083.8,2.34],["P1-2","PALEOGENE",null,null,"Laterite",16338.0,2.24],["C_PR1","LOWER PROTEROZOIC",null,null,"Quibala granite Biotite porthyroblastic granite",12740.8,1.75],["K_PR1","LOWER PROTEROZOIC",null,null,"Leucocratic granite",12279.7,1.68],["P2-N1kl1","PALEOGENE","Kalahari Group","Polimorph gres sandstone Fm","Sandstone silicified rocks Conglomerate",11589.5,1.59],["Ka-tc","CRETACEOUS",null,"Calonda Formation","Arkose sandstone Conglomerate Argillite",11479.4,1.57],["P-Tcs","KARRO SUPERGROUP","CASSANJE GROUP",null,"Sandstone Limestone Argillite",11021.6,1.51],["AR2","UPPER ARCHEAN",null,null,"Bimicaceous gn Plagiogneiss Garnet-disthen-bimicaceous Carbonaceous sch Epidotite Para-amphibolite Calcipyhe and Marble Qtzt Metacong",8033.7,1.1],["J3-K1ci","JURASSIC",null,"Continental Intercalar Formation","Sandstone Red siltstone and argillite",7885.8,1.08],["R3-Vxg","CONGO OCCIDENTAL SUPERGROUP","SCHISTO-GRESOSO GROUP",null,"Shale Arkose Graywacke Sandstone Conglomerate",7581.9,1.04],["PR1bl","LOWER PROTEROZOIC","BALE GROUP",null,"Metaconglomerate Quartzite Metagraywacke Metasandstone Phyllite schists Muscovite quartzite with andalusite",6204.4,0.85],["N2-Q","NEOGENE - QUATERNARY",null,null,"Sand Sandstone Clay Laterite Conglomerate",5279.5,0.72],["L_P_PR1","LOWER PROTEROZOIC",null,null,"Rhyolite Dacite Andesite Tuffs",4304.3,0.59],["N_PR1","LOWER PROTEROZOIC",null,null,"Anorthosite Gabbro-Anorthosite  Troctolite",3973.8,0.55],["PR1on","LOWER PROTEROZOIC","OENDOLONGO GROUPS",null,"Conglomerate Quartzite Sandstone Siltstone Graywacke Micaceous schist Itabirite",3720.3,0.51],["Qed","QUATERNARY",null,null,"Sand Clay Eluvial / Deluvial Gravel",3492.8,0.48],["Qv","QUATERNARY",null,null,"Eolian Sand",3430.5,0.47],["R3-Vin","CONGO OCCIDENTAL SUPERGROUP",null,"Inkisi Formation","Arkose Graywacke Conglomerate",3425.4,0.47],["PR1lm+un","LOWER PROTEROZOIC","LULUMBA & UONDE GROUPS",null,"Arkose Meta-rhyolite-dacite Conglomerate",3317.9,0.46],["PR1ml","LOWER PROTEROZOIC","MALOMBE GROUP",null,"Conglomerate sandstone Quartzite Metasiltite Shale Chert Tuffite",3280.0,0.45],["J1st2","KARRO SUPERGROUP","UPPER STORMBERG GROUP",null,"Dolerite Spilite Basalt Trachyandesite",3231.8,0.44],["AR1","LOWER ARCHEAN",null,null,"Gneiss Amphibolic schist Quartzite In ultrametamorphic zones - tonalite plagiomigmatite plagiogranite enderbite charnockite",3025.7,0.42],["C_P_PR1","LOWER PROTEROZOIC",null,null,"Granite - porphyry",2862.6,0.39],["PR1jm+cn","LOWER PROTEROZOIC","JAMBA & CUANDJA GROUPS",null,"Metagrayw Amyg Basalt Andesite Dac Felsite Phyllite Iron-sil sch Qtzt Itabirite Metacong Metasandstone",2789.6,0.38],["P2 1-2gr","PALEOGENE",null,"Gratidao Formation","Marl Sandstone Limestone",2415.1,0.33],["C_D_D_AR2","ARCHEAN",null,null,"Granodiorite Diorite",2246.7,0.31],["R2ach","CONGO OCCIDENTAL SUPERGROUP","ALTO-CHILOANGO GROUP",null,"Tilloid Stromatolite Limestone Shale Graywacke Arkose Sandstone Quartzite",2160.8,0.3],["N12c-l","NEOGENE",null,"Cacuaco Luanda Formations","Clay Marl Limestone Sandstone",2015.1,0.28],["P3-N1qf","PALEOGENE - NEOGENE",null,"Quifangondo Formation","Limestone Dolomite Sand Marl Conglomerate",1909.8,0.26],["PR1ln+l","LOWER PROTEROZOIC","LUNDA & LUANA GROUPS",null,"Shale Conglomerate Quartzite sandstone",1892.4,0.26],["R2-3xc","CONGO OCCIDENTAL SUPERGROUP","SCHISTO-CALCARIO GROUP",null,"Stromatolite dolomite and limestone Shale and lime shale Chert Tilloid sandstone",1446.0,0.2],["Rmc","CONGO OCCIDENTAL SUPERGROUP","MACONDO GROUP",null,"Conglomerate Dolomite Limestone Sandstone Siltstone Quartzite Mica-Silicious and carbonaceous schists",1398.7,0.19],["K2-P1am","PALEOGENE - CRETACEOUS",null,"Ambrizete Formation","Sandstone Organogenic Limestone",1341.7,0.18],["N2-Qql","NEOGENE - QUATERNARY",null,"Quelo Formation","Sand Clay Laterite",1283.9,0.18],["K2km-mtb","CRETACEOUS",null,"Teba Formation","Marl Limestone Coporite Phosphorite",1167.7,0.16],["P1rd","PALEOGENE",null,"Rio Dande Formation","Marl Clay Limestone Sandstone with coprolite Conglomerate",1118.0,0.15],["P2-N1ml","PALEOGENE",null,"Malembo Formation","Clay Siltstone Sandstone",1058.6,0.15],["E_C_-T_R3","UPPER PROTEROZOIC",null,null,"Alkaline and hyperalkaline granite Syenite",1052.0,0.14],["P2-N2","PALEOGENE",null,null,"Sandstone Marl Clay Limestone Conglomerate",1045.6,0.14],["R1tr","CONGO OCCIDENTAL SUPERGROUP","TERREIRO GROUP",null,"Lime shale and shale with intercalated quartzite and siltstone Sandstone Graywacke Limestone with chert",1010.6,0.14],["K1lc","CRETACEOUS",null,"Lucula Formation","Conglomerate Sandstone Clay",864.5,0.12],["C-Plt","KARRO SUPERGROUP","LUTOE GROUP",null,"Tillite Conglomerate Sandstone argillite Shale",759.0,0.1],["P2 2-3cn","PALEOGENE",null,"Cunga Formation","Marl Limestone",749.6,0.1],["N11bj","NEOGENE",null,"Bom Jesus Formation","Sand Clay",712.5,0.1],["K1cv","CRETACEOUS",null,"Cuvo Formation","Conglomerate Sandstone Clay Dolomite",642.6,0.09],["R2hm","UPPER PROTEROZOIC","CHELA GROUP","Humpata Formation","Quartzite Conglomerate Sandstone Siltstone Variegated Argillite Volcanoclastic rocks",637.9,0.09],["T3-J1st1","KARRO SUPERGROUP","LOWER STOMBERG GROUP",null,"Conglomerate Arkose sandstone Limestone Argillite Shale Siltstone",627.4,0.09],["R3-Vmp","CONGO OCCIDENTAL SUPERGROUP",null,"M'Pioka Formation","Arkose Shale Sandstone Conglomerate Limestone",503.6,0.07],["B_J_K1-P1","PALEOGENE - CRETACEOUS",null,null,"Basalt Dolerite Spilite Trachyandesite-basalt Latite Trachyte Tephrite",495.5,0.07],["V_AR1","ARCHEAN",null,null,"Gabbro-norite",469.4,0.06],["E_C_PR1","LOWER PROTEROZOIC",null,null,"\"Matala Red granite",441.8,0.06],["K1al","CRETACEOUS",null,null,"Limestone Marl Conglomerate Gypsum related rocks",368.5,0.05],["T3-J1st","KARRO SUPERGROUP","KARRO GROUP",null,"Basalt Sandstone",352.2,0.05],["Ka-tvr","CRETACEOUS",null,"Vermelha Formation","Sandstone Argillaceous limestone",327.5,0.04],["C_P_1PR1","LOWER PROTEROZOIC",null,null,"Associated rocks Porphyry Syenite Diorite",319.3,0.04],["B_W_K1-2","CRETACEOUS",null,null,"Syenite Nepheline Carbonatite Ijolite Pyroxenite",263.2,0.04],["K1a","CRETACEOUS",null,null,"Marl Limestone Sandstone Gyprock",251.1,0.03],["R2-3lb","UPPER PROTEROZOIC","CHELA GROUP","Leba Formation","Dolomite limestone with stromatolite Calcarenite Chert",226.5,0.03],["P1-2","PALEOGENE",null,null,"Marl Limestone Sandstone",194.1,0.03],["E_H_k1-2","CRETACEOUS",null,null,"Syenite Nepheline Shonkinite Melteigite Monzonite Phonolite Tinguaite Trachyte",174.8,0.02],["K1aib-b","CRETACEOUS",null,"Infra-Binga Binga Formation","Dolomite Limestone Anhydrite Salt Sandstone",165.6,0.02],["K2t-kit","CRETACEOUS",null,"Itombe Formation","Marl Limestone Sandstone",159.4,0.02],["K2stng","CRETACEOUS",null,"N'Golome Formation","Marl Sandstone",143.7,0.02],["V_B_PR1","LOWER PROTEROZOIC",null,null,"Dolerite",127.3,0.02],["V_R3","UPPER PROTEROZOIC",null,null,"Gabbro",113.6,0.02],["V_B_R3","UPPER PROTEROZOIC",null,null,"Dolerite",69.0,0.01],["Q","QUATERNARY",null,null,"Undifferentiated",67.1,0.01],["P1-2","PALEOGENE",null,null,"Limestone Marl",67.0,0.01],["U_PR1","LOWER PROTEROZOIC",null,null,"Peridotite Dunite Pyroxenite",54.1,0.01],["mQi-iii","QUATERNARY",null,null,"Sea terrace deposits Gravel Sand Clay",53.0,0.01],["C_P_L_K1-P1","PALEOGENE - CRETACEOUS",null,null,"Granite-porphyry Rhyolite",43.8,0.01],["V_PR1","LOWER PROTEROZOIC",null,null,"Gabbro-norite",37.9,0.01],["k1-2","CRETACEOUS",null,null,"Syenite Nepheline Shonkinite Melteigite Monzonite Phonolite Tinguaite Trachyte Carbonatite Ijolite Pyroxenite",37.1,0.01],["K2scl","CRETACEOUS",null,"Cabo Ledo Fotmation","Sandstone Sandy limestone Clay",32.8,0],["K2-P1","PALEOGENE - CRETACEOUS",null,null,null,28.4,0],["K2s-t","CRETACEOUS",null,null,"Oolitic & Pisolitic limestone Marl Sandstone Conglomerate",27.9,0],["Qivm","QUATERNARY",null,null,"Sand Gravel Clay",23.6,0]],"wosis":[["Zona","Sítios WoSIS vermelhos","Arenosos","% arenosos (WoSIS)","% arenosos (base atual)"],["Areia vermelha",51,39,76.5,89.3],["Restante da mancha (solo vermelho fino)",35,17,48.6,33.8],["Fora da mancha de solos vermelhos",13,12,92.3,null]]};
+const REL_FILES = {
+  fase2:{f:'data/mancha_fase2.geojson'}, vazios:{f:'data/vazios_internos.geojson'}, acrescimos:{f:'data/acrescimos_73.geojson'},
+  areiaCor:{f:'data/areia_cor.geojson'}, areiaNorma:{f:'data/areia_norma.geojson'}, areiaForm:{f:'data/areia_formacao.geojson'},
+  solosForm:{f:'data/solos_formacao.geojson'}, wosis:{f:'data/wosis_99.geojson'}, pontos9553:{f:'data/pontos_9553.json'}
+};
+const relData = {}; let relLayerObjs = {};
+const P9553_LEG = {
+  col:[['P1','P1: alta susceptibilidade','#D7301F'],['P2','P2: moderada','#F39C12'],['P3','P3: baixa','#2E9E4F']],
+  norma:[[1,'Cumpre a norma','#C6553A'],[0,'Não cumpre','#5E7982'],[null,'Sem cor ou granulometria','#C8CED1']],
+  cor:[['v','Vermelho','#C6553A'],['a','Amarelo','#E8B84A'],['m','Castanho ou marrom','#8A5A3C'],['o','Outra (cinza, branco, roxo…)','#8FA0A8'],['n','Não indicada','#C8CED1']],
+  orig:[['C','Coletado em campo (105)','#1F77B4'],['E','Dados existentes (9.448)','#8FA0A8']]
+};
+function corGrupo(c){
+  const t=(c||'').toLowerCase();
+  if(!t||t.startsWith('não')) return 'n';
+  if(t.includes('verm')) return 'v';
+  if(t.includes('amarel')) return 'a';
+  if(t.includes('marr')||t.includes('castanh')) return 'm';
+  return 'o';
+}
+function p9553Cor(i){
+  const d=relData.pontos9553, modo=document.getElementById('p9553-modo').value;
+  const key = modo==='col'? d.col[i] : modo==='norma'? d.norma[i] : modo==='cor'? corGrupo(d.cor[i]) : d.orig[i];
+  const it = P9553_LEG[modo].find(x=>x[0]===key);
+  return it? it[2] : '#C8CED1';
+}
+function renderP9553Leg(){
+  const modo=document.getElementById('p9553-modo').value, d=relData.pontos9553;
+  document.getElementById('p9553-leg').innerHTML = P9553_LEG[modo].map(x=>{
+    let n='';
+    if(d){ const arr = modo==='col'?d.col: modo==='norma'?d.norma: modo==='orig'?d.orig: d.cor.map(corGrupo); n=' ('+fmt(arr.filter(v=>v===x[0]).length)+')'; }
+    return `<span><i style="background:${x[2]}"></i>${esc(x[1].replace(/ \([0-9.]+\)$/,''))}${n}</span>`;
+  }).join('');
+}
+function relField(k,v){ return `<div class="inspect-field"><div class="k">${esc(k)}</div><div class="v">${v==null||v===''?'—':esc(v)}</div></div>`; }
+function showInspectRel(titulo, campos, nota){
+  document.getElementById('inspect-content').innerHTML = `<div class="inspect-field"><div class="k">Camada</div><div class="v" style="font-weight:600;">${esc(titulo)}</div></div>` + campos.map(c=>relField(c[0],c[1])).join('') + (nota?`<div class="foot-note" style="margin-top:14px;">${esc(nota)}</div>`:'');
+  const b1=document.getElementById('dossie-pdf-btn'), b2=document.getElementById('dossie-print-btn'); if(b1) b1.style.display='none'; if(b2) b2.style.display='none';
+}
+function descTxt(p){ return (p.descricao||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(); }
+function showInspectP9553(i){
+  const d=relData.pontos9553, nm=d.norma[i];
+  showInspectRel('Base de 9.553 pontos', [
+    ['Província (localização)', d.prov[i]], ['Origem', d.orig[i]==='C'?'Coletado em campo':'Dados existentes'],
+    ['Coordenadas', d.lat[i].toFixed(5)+', '+d.lon[i].toFixed(5)], ['Profundidade (cm)', d.prof[i]],
+    ['Cor registada', d.cor[i]], ['SUCS', d.sucs[i]], ['HRB/AASHTO', d.aashto[i]], ['Tátil-visual', d.tatil[i]],
+    ['Passante n.º 10 / 40 / 200 (%)', [d.p10[i],d.p40[i],d.p200[i]].map(v=>v==null?'—':v).join(' / ')],
+    ['LL / IP / IG', [d.ll[i],d.ip[i],d.ig[i]].map(v=>v==null?'—':v).join(' / ')],
+    ['Colapsibilidade', ({P1:'P1: alta susceptibilidade (estrutura pouco plástica)',P2:'P2: susceptibilidade moderada',P3:'P3: baixa susceptibilidade'})[d.col[i]]||d.col[i]],
+    ['Norma técnica (cor + 15% a 50% de finos)', nm===1?'Cumpre':nm===0?'Não cumpre':'Sem dados de cor ou granulometria'],
+  ], 'Fonte: Pontos_9553_Provincias_Corrigidas.xlsx e Areia_Vermelha_Norma_Tabelas.xlsx. O requisito 3 da norma (comportamento sob imersão) não se avalia à escala do mapa.');
+}
+function buildRelLayer(key, data){
+  const click = fn => (f,l)=> l.on('click', e=>{ L.DomEvent.stopPropagation(e); fn(f.properties); });
+  const poly = (titulo, fill, op, nota) => L.geoJSON(data, {
+    style: f => ({color: f.properties.cor_linha || '#0A1720', weight:0.6, fillColor: fill || f.properties.cor || '#C6553A', fillOpacity: op}),
+    onEachFeature: (f,l)=>{ l.bindTooltip(f.properties.nome||titulo,{sticky:true}); click(p=>showInspectRel(titulo, [['Nome',p.nome],['Grupo',p.grupo],['Descrição',descTxt(p)]], nota))(f,l); }
+  });
+  if(key==='fase2') return poly('Mancha de solos vermelhos, Fase 2', '#B8322A', 0.28, 'Mancha vigente do relatório: 83 polígonos, 887.903,9 km² pela planilha de áreas (o texto do relatório cita 887.596,7 km²).');
+  if(key==='vazios') return poly('Vazios internos da mancha', null, 0.6, 'A: outros solos; B: exclusão pontual; C: recorte de fonte detalhada; P: parcial (V31).');
+  if(key==='areiaCor') return poly('Areia vermelha por cor e textura', '#C4532A', 0.35, '729.028,4 km², 58,4% de Angola e 82,1% da mancha de solos vermelhos.');
+  if(key==='areiaNorma') return poly('Areia vermelha pela norma técnica', '#7A3EB1', 0.3, '744.100,1 km², 59,6% de Angola. Cor vermelha, castanho-avermelhada ou amarela e 15% a 50% de finos (art. 3.0.1).');
+  if(key==='areiaForm' || key==='solosForm') return L.geoJSON(data, {
+    style: f => ({color:'#0A1720', weight:0.25, fillColor: f.properties.cor||'#999', fillOpacity:0.75}),
+    onEachFeature: (f,l)=>{ l.bindTooltip(f.properties.nome,{sticky:true}); click(p=>{
+      const nome=(p.nome||'').replace(/\s*\([0-9.,]+ km²\)\s*$/,''); const c=REL.classes.find(r=>r[0]===nome);
+      showInspectRel(key==='areiaForm'?'Areia vermelha por formação geológica':'Solos vermelhos por formação geológica', [['Classe geológica', nome],
+        ['Área da classe em Angola', c?fmtN1(c[1])+' km²':null], ['Solos vermelhos na classe', c?fmtN1(c[2])+' km²':null], ['Areia vermelha na classe', c?fmtN1(c[3])+' km² ('+fmtN1(c[4])+'% da areia vermelha)':null],
+        ['Pontos vermelhos arenosos', c?fmt(c[6])+' de '+fmt(c[5])+' ('+fmtN1(c[7])+'%)':null]], 'Carta Geológica de Angola 1:1.000.000, 86 formações agrupadas em 13 classes.'); })(f,l); }
+  });
+  if(key==='acrescimos') return L.geoJSON(data, {
+    pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:Math.max(4,Math.min(12,2+Math.sqrt(f.properties.area))),color:'#0A1720',weight:0.8,fillColor:'#2A6F97',fillOpacity:0.85}),
+    onEachFeature:(f,l)=>{ l.bindTooltip(f.properties.id,{sticky:true}); click(p=>showInspectRel('Área acrescentada por evidência pontual', [['ID',p.id],['Província (código)',p.prov],['Área',fmtN1(p.area)+' km²'],['Pontos de imagem de satélite',p.sat],['Amostras CCEC',p.ccec],['Dados existentes de cor vermelha',p.exist]], 'O símbolo marca o centro da área; o tamanho cresce com a área.'))(f,l); }
+  });
+  if(key==='wosis') return L.geoJSON(data, {
+    pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:5.5,color:'#0A1720',weight:1,fillColor: f.properties.textura==='arenoso'?'#E0B070':'#9C6EBE',fillOpacity:0.95}),
+    onEachFeature:(f,l)=>{ l.bindTooltip(f.properties.perfil,{sticky:true}); click(p=>showInspectRel('Perfil WoSIS (ISRIC)', [['Perfil',p.perfil],['Província',p.prov],['Classificação do solo',p.solo],['Finos estimados 20 a 100 cm',p.finos==null?null:fmtN1(p.finos)+'%'],['Textura',p.textura],['Zona da mancha',p.zona]], 'Amarelo: arenoso; roxo: fino.'))(f,l); }
+  });
+  if(key==='pontos9553'){
+    const g=L.layerGroup(), d=data;
+    for(let i=0;i<d.lat.length;i++){
+      const m=L.circleMarker([d.lat[i],d.lon[i]],{radius: d.orig[i]==='C'?4.5:3,color:'#0A1720',weight:0.4,fillColor:p9553Cor(i),fillOpacity:0.9});
+      m._i=i; m.on('click',e=>{ L.DomEvent.stopPropagation(e); showInspectP9553(i); }); g.addLayer(m);
+    }
+    return g;
+  }
+}
+async function toggleRel(key, checked){
+  if(!map) return;
+  const st=document.querySelector(`[data-rel-st="${key}"]`);
+  if(checked){
+    if(!relLayerObjs[key]){
+      if(!relData[key]){
+        if(st) st.textContent='carregando…';
+        try{ relData[key]=await fetchJSON(REL_FILES[key].f, 30000); }
+        catch(e){ console.error('Erro ao carregar', REL_FILES[key].f, e); if(st) st.textContent='falhou'; return; }
+      }
+      relLayerObjs[key]=buildRelLayer(key, relData[key]);
+      if(key==='pontos9553') renderP9553Leg();
+    }
+    const chk=document.querySelector(`[data-rel="${key}"]`); if(!chk || !chk.checked) return;
+    map.addLayer(relLayerObjs[key]); if(st) st.textContent='';
+    ['wosis','acrescimos','pontos9553'].forEach(k=>{ if(k!==key && relLayerObjs[k] && map.hasLayer(relLayerObjs[k])){ map.removeLayer(relLayerObjs[k]); map.addLayer(relLayerObjs[k]); } });
+  } else if(relLayerObjs[key]) map.removeLayer(relLayerObjs[key]);
+}
+document.querySelectorAll('[data-rel]').forEach(c=>c.addEventListener('change', e=>toggleRel(c.dataset.rel, e.target.checked)));
+document.getElementById('p9553-modo').addEventListener('change', ()=>{
+  renderP9553Leg();
+  const g=relLayerObjs.pontos9553; if(g) g.eachLayer(m=>m.setStyle({fillColor:p9553Cor(m._i)}));
+});
+
+function relTable(head, rows, opts={}){
+  const fmtC = (v,j) => { if(v==null||v==='') return '—'; if(typeof v==='number') return (opts.int&&opts.int.includes(j))? fmt(v) : fmtN1(v); return esc(v); };
+  return `<table class="tbl-rel"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${opts.tot&&opts.tot(r)?'tot':''}">${r.map((v,j)=>`<td>${fmtC(v,j)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function renderDadosView(){
+  const ang=REL.prov.find(r=>r[0]==='Angola');
+  const k=(v,l,s,c='')=>`<div class="kpi-card ${c}"><div class="val">${v}</div><div class="lbl">${l}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
+  document.getElementById('dados-kpis').innerHTML =
+    k(fmt(9553),'Pontos na base','9.448 dados existentes e 105 coletados em campo') +
+    k(fmt(ang[8]),'Pontos de cor vermelha','Atribuídos à província pela localização','accent-red') +
+    k(fmt(5016),'Pontos que cumprem a norma','De 9.446 com cor e granulometria registadas (53,1%)','accent-ok') +
+    k(fmt(7929),'Colapsibilidade P1 (alta)','P2 moderada: 1.408; P3 baixa: 216','accent-warn') +
+    k(fmtN1(887903.9)+' km²','Mancha de solos vermelhos (Fase 2)','83 polígonos; o texto do relatório cita 887.596,7 km²') +
+    k(fmtN1(729028.4)+' km²','Areia vermelha por cor','58,4% de Angola') +
+    k(fmtN1(744100.1)+' km²','Areia vermelha pela norma','59,6% de Angola; comum aos dois critérios: 477.254,9 km²');
+  const pr=[...REL.prov.filter(r=>r[0]!=='Angola').sort((a,b)=>b[3]-a[3]), ang];
+  document.getElementById('dados-prov').innerHTML = relTable(['Província','Área (km²)','Solos vermelhos','Areia por cor','Areia pela norma','Comum aos dois','Pontos','Em campo','Pontos vermelhos'], pr, {int:[6,7,8], tot:r=>r[0]==='Angola'});
+  document.getElementById('dados-classes').innerHTML = relTable(['Classe geológica','Área em Angola','Solos vermelhos','Areia vermelha','% da areia','Pontos vermelhos','Arenosos','% arenosos'], REL.classes, {int:[5,6], tot:r=>r[0]==='Total'});
+  document.getElementById('dados-matriz').innerHTML = relTable(REL.matriz[0], REL.matriz.slice(1), {tot:r=>r[0]==='Total'});
+  const w=REL.wosis; document.getElementById('dados-wosis').innerHTML = relTable(w[0], w.slice(1).map(r=>[r[0],r[1],r[2],r[3]==null?null:fmtN1(r[3])+'%',r[4]==null?null:fmtN1(r[4])+'%']), {int:[1,2]});
+  fetchJSON(REL_FILES.acrescimos.f, 20000).then(d=>{
+    relData.acrescimos=relData.acrescimos||d;
+    const rows=d.features.map(f=>f.properties).sort((a,b)=>b.area-a.area).map(p=>[p.id,p.prov,p.area,p.sat,p.ccec,p.exist]);
+    const tot=rows.reduce((s,r)=>s+r[2],0);
+    document.getElementById('dados-acr').innerHTML = relTable(['ID','Província','Área (km²)','Satélite','Amostras CCEC','Existentes vermelhos'], [...rows, ['Total ('+rows.length+')','',tot,null,null,null]], {int:[3,4,5], tot:r=>String(r[0]).startsWith('Total')});
+  }).catch(()=>{ document.getElementById('dados-acr').innerHTML='<div class="empty-hint">Não foi possível carregar data/acrescimos_73.geojson.</div>'; });
+  const un=[...REL.unidades].sort((a,b)=>b[5]-a[5]).map(r=>[r[0], [r[2],r[3]].filter(Boolean).join(' · ')||r[1], r[4], r[5], r[6]]);
+  document.getElementById('dados-unidades').innerHTML = relTable(['Código','Grupo / formação','Litologia','Areia vermelha (km²)','% da areia'], un);
+}
+const MAPAS = [
+  ['Mapa_Solos_Vermelhos_Fase2_A3.jpg','Mapa de solos vermelhos, Fase 2 (A3)','Mancha vigente, 83 polígonos'],
+  ['Mapa_Areia_Vermelha_por_Cor_A3.jpg','Areia vermelha por cor (A3)','729.028,4 km²'],
+  ['Mapa_Areia_Vermelha_Norma.jpg','Areia vermelha conforme a norma técnica','744.100,1 km²'],
+  ['Comparacao_Areia_Vermelha_Norma_x_Cor.jpg','Comparação: norma × cor','Área comum: 477.254,9 km²'],
+  ['Mapa_Areia_Vermelha_por_Formacao_Geologica.jpg','Areia vermelha por formação geológica','13 classes geológicas'],
+  ['Mapa_Solos_Vermelhos_por_Formacao_Geologica.jpg','Solos vermelhos por formação geológica','13 classes geológicas'],
+  ['Verificacao_WoSIS_Areia_Vermelha_por_Cor.jpg','Verificação com perfis WoSIS','99 perfis de solo vermelho'],
+];
+function renderMapasView(){
+  document.getElementById('mapas-grid').innerHTML = MAPAS.map((m,i)=>`<div class="gal-item" data-i="${i}"><img loading="lazy" src="mapas/${m[0]}" alt="${esc(m[1])}"><div class="cap">${esc(m[1])}<small>${esc(m[2])}</small></div></div>`).join('');
+  const lb=document.getElementById('lightbox'), img=document.getElementById('lb-img');
+  document.querySelectorAll('#mapas-grid .gal-item').forEach(el=>el.onclick=()=>{ const m=MAPAS[+el.dataset.i]; img.classList.remove('zoom'); img.src='mapas/'+m[0]; document.getElementById('lb-title').textContent=m[1]; lb.classList.add('open'); });
+  img.onclick=()=>img.classList.toggle('zoom');
+  document.getElementById('lb-close').onclick=()=>lb.classList.remove('open');
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') lb.classList.remove('open'); });
+}
+safe('dados do relatório', renderDadosView);
+safe('mapas do relatório', renderMapasView);
+renderP9553Leg();
+
 
 /* ---------- ANÁLISE DE CLUSTERS (DBSCAN) ---------- */
 function dbscan(points, epsKm, minPts){
@@ -1463,13 +2255,13 @@ async function generateDossiePDF(){
   y = pdfField(doc, 'Coordenadas (GMS)', lat!=null ? formatDMS(lat, lon) : null, y);
   y = pdfField(doc, 'Coordenadas (UTM)', lat!=null ? formatUTM(lat, lon) : null, y);
   y = pdfField(doc, 'Província', provincia, y);
-  y = pdfField(doc, 'Situação da mancha vigente', dentroMancha===true?'Dentro da mancha':dentroMancha===false?'Fora da mancha':null, y);
+  y = pdfField(doc, 'Situação na mancha (polígono de referência)', dentroMancha===true?'Dentro da mancha':dentroMancha===false?'Fora da mancha':null, y);
 
   y += 3;
   y = pdfSectionTitle(doc, '2. MAPA (esquemático, vetorial)', y);
   drawMiniMapPDF(doc, 15, y, 85, 70, lat, lon);
   doc.setFontSize(7.5); doc.setTextColor(120,120,120);
-  doc.text('Azul: limites provinciais (hachurado = província do ponto) · Vermelho: mancha vigente · Ponto: local investigado', 15, y+74);
+  doc.text('Azul: limites provinciais (hachurado = província do ponto) · Vermelho: polígono de referência da mancha · Ponto: local investigado', 15, y+74);
   y += 80;
 
   if(insp.type === 'ponto'){
@@ -1480,6 +2272,8 @@ async function generateDossiePDF(){
     y = pdfField(doc, 'SUCS', insp.dados.sucs, y);
     y = pdfField(doc, 'Colapsividade', insp.dados.colapsividade, y);
     y = pdfField(doc, 'Comportamento subleito', insp.dados.subleito, y);
+    y = pdfField(doc, 'Areia vermelha (cor + textura)', insp.dados.areia_cor, y);
+    y = pdfField(doc, 'Critério da norma (indicativo)', insp.dados.norma_indicativo + ' — usa SUCS SM/SC no lugar da % passante na peneira n.º 200', y);
   }
 
   if(insp.type === 'local' && insp.proximos && insp.proximos.length){
@@ -1518,6 +2312,8 @@ async function generateDossiePDF(){
     const geoFeat = geo ? pointInFeatureCollection(lon, lat, geo) : null;
     if(geoFeat){
       const p = geoFeat.properties;
+      const gcPdf = geoClasseTexto(p);
+      y = pdfField(doc, 'Classe (relatório de areia vermelha)', gcPdf ? `${gcPdf.nome} — ${gcPdf.pct}% dos pontos vermelhos arenosos (${gcPdf.ok} de ${gcPdf.tot})` : 'Fora das 13 classes', y, {maxWidth: TEXT_W});
       y = pdfField(doc, 'Unidade / Supergrupo', p.MAJ_UNIT, y, {maxWidth: TEXT_W});
       y = pdfField(doc, 'Grupo', p.SUB_UNIT1, y, {maxWidth: TEXT_W});
       y = pdfField(doc, 'Sistema / era', p.SYSTEM, y, {maxWidth: TEXT_W});
@@ -1562,7 +2358,11 @@ async function generateDossiePDF(){
     'e não substituem investigação geotécnica específica de campo. Interpretação por IA não disponível nesta versão ' +
     '— todos os valores acima são dados observados ou resultados calculados diretamente, sem inferência automática. ' +
     'As seções de Geologia e Pedologia mostram a unidade cartográfica que contém o ponto, obtida por interseção espacial ' +
-    'com as camadas do projeto — não substituem sondagem ou ensaio de campo.';
+    'com as camadas do projeto — não substituem sondagem ou ensaio de campo. ' +
+    'Referência: Relatório Técnico Cartográfico de Areia Vermelha de Angola (04026C01-MDJ-ET-CAR-01, 11/12/2026). ' +
+    'A mancha desenhada é o polígono de referência (886.514 km²); a mancha vigente da Fase 2 tem 887.596,7 km². ' +
+    'O critério da norma neste dossiê é indicativo: a norma exige 15% a 50% de finos (passante 0,075 mm), e esta base só tem a classe SUCS. ' +
+    'O 3.º requisito da norma (perda de capacidade de carga por imersão maior que 70 kPa) exige ensaio de carga na fase de projeto.';
   const lines = doc.splitTextToSize(aviso, 180);
   doc.text(lines, 15, y);
   y += lines.length*4.2 + 6;
